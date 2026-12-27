@@ -1,0 +1,18 @@
+# Per-installation preferences and generated logs
+scripts/terminal.local.json
+TandemTerminal.html
+TandemTerminal.js
+Ubuntu VM Live.html
+Ubuntu VM log.js
+.writing
+.log-update*.tmp
+sessions/
+dist/
+.env
+.env.*
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/
+.DS_Store
+Thumbs.db

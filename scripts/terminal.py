@@ -1,173 +1,376 @@
-"""Per-chat Local / Ubuntu terminal. One writer, atomic snapshots, no daemon."""
-import base64, ctypes, datetime, ipaddress, json, os, re, subprocess, sys, time, uuid
-from pathlib import Path
-import msvcrt
+"""TandemTerminal: explicit, single-writer sessions with an offline HTML viewer."""
 
-sys.stdout.reconfigure(encoding='utf-8',errors='replace')
-clock=ctypes.windll.kernel32.GetSystemTimePreciseAsFileTime
-def now():
-    ticks=ctypes.c_ulonglong()
-    clock(ctypes.byref(ticks))
-    return (ticks.value-116444736000000000)//10000
-def clean(line):
-    line=re.sub(r'\x1b\[[0-9;?]*[A-Za-z]','',line)
-    if re.search(r'(?i)(?:authorization\s*:|\b(?:password|passwd|access[_-]?token|refresh[_-]?token|api[_-]?key|client_secret|bearer|secret|token)\b\s*[:= ]|-----\w+ .*PRIVATE KEY|://[^\s/]+:[^\s/]+@|[?&](?:code|token|state)=|\b(?:sk-|github_pat_|ghp_)[\w-]{12,})',line):
-        return '[sensitive line omitted]'
-    return line
-assets = Path(__file__).resolve().parents[1] / 'assets'
-theme_file = Path(os.environ['LOCALAPPDATA']) / 'Codex' / 'SYSLOG' / 'theme.txt'
+import base64
+from contextlib import contextmanager
+import datetime
+import ipaddress
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+import uuid
+
+SCRIPTS = Path(__file__).resolve().parent
+ASSETS = SCRIPTS.parent / "assets"
+PREFIX = "window.receiveVM("
+PAGE, SNAPSHOT = "TandemTerminal.html", "TandemTerminal.js"
+OLD_PAGE, OLD_SNAPSHOT = "Ubuntu VM Live.html", "Ubuntu VM log.js"
+HELP = """TandemTerminal | Python 3.10+
+  terminal.py doctor                         Check local dependencies offline
+  terminal.py start NEW_FOLDER [title]       Print the HTML path
+  terminal.py section FOLDER heading         Add a heading
+  terminal.py local FOLDER command           Run one local shell command
+  terminal.py guest FOLDER command           Run Bash via TANDEM_SSH_HOST
+  terminal.py finish FOLDER [message]        Finalize a session
+  terminal.py theme get|list|ID              Read, list or save themes
+Pass each command as one quoted argument. See docs/SETUP.md for configuration.
+Only run trusted commands. Keep secrets and private output out of session logs."""
+
+ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+SENSITIVE = re.compile(
+    r"""authorization\s*:|\b(?:password|passwd|access[_-]?token|refresh[_-]?token|api[_-]?key|"""
+    r"""client[_-]?secret|bearer|secret|token)\b['"]?\s*[:= ]|-----\w+ .*PRIVATE KEY|"""
+    r"""://[^\s/]+:[^\s/]+@|[?&](?:code|token|state)=|\b(?:sk-|github_pat_|ghp_)[\w-]{12,}""",
+    re.I,
+)
+ERROR = re.compile(r"^\s*(E:|fatal|traceback)|\b(error|failed|timeout|timed out|permission denied|not found|refused)\b", re.I)
+WARNING = re.compile(r"^\s*W:|\bwarn(ing)?\b", re.I)
+
+
+def sanitize(lines):
+    """Use independent block state for command text and subprocess output."""
+    private = False
+    for line in lines:
+        line = ANSI.sub("", line)
+        if "-----BEGIN " in line and "PRIVATE KEY" in line:
+            private = True
+            yield "[private block omitted]"
+        if private:
+            if "-----END " in line and "PRIVATE KEY" in line:
+                private = False
+            continue
+        yield "[sensitive line omitted]" if SENSITIVE.search(line) else line
+
+
+def settings():
+    path = SCRIPTS / "terminal.local.json"
+    options = json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
+    if not isinstance(options, dict) or any(not isinstance(v, str) for v in options.values()):
+        raise ValueError("terminal.local.json must be an object with string values")
+    return options
+
+
+def config_dir():
+    if os.getenv("TANDEM_CONFIG_DIR"):
+        return Path(os.environ["TANDEM_CONFIG_DIR"]).expanduser()
+    if os.name == "nt":
+        return Path(os.getenv("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "TandemTerminal"
+    return Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config") / "tandemterminal"
+
 
 def theme_ids():
-    return [row[0] for row in json.loads((assets / 'themes.json').read_text(encoding='utf-8'))]
+    return [row[0] for row in json.loads((ASSETS / "themes.json").read_text(encoding="utf-8"))]
+
 
 def saved_theme():
+    path = config_dir() / "theme.txt"
+    if os.name == "nt" and not os.getenv("TANDEM_CONFIG_DIR") and not path.exists():
+        # Existing Windows users retain their preference without modifying the old file.
+        path = path.parents[1] / "Codex" / "SYSLOG" / "theme.txt"
     try:
-        theme = theme_file.read_text(encoding='utf-8').strip()
+        theme = path.read_text(encoding="utf-8").strip()
         if theme in theme_ids():
-            return {'id': theme, 'at': theme_file.stat().st_mtime_ns // 1000000}
+            return {"id": theme, "at": path.stat().st_mtime_ns // 1_000_000}
     except (OSError, UnicodeError):
         pass
     return None
 
-def set_theme(theme):
-    if theme == 'get':
-        print((saved_theme() or {'id':'matrix'})['id'])
-        return
-    if theme not in theme_ids():
-        raise SystemExit('Choose a theme ID: ' + ', '.join(theme_ids()))
-    theme_file.parent.mkdir(parents=True,exist_ok=True)
-    tmp = theme_file.with_suffix('.' + uuid.uuid4().hex + '.tmp')
+
+def atomic_write(path, content):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, suffix=".tmp") as fh:
+        tmp = Path(fh.name)
+        try:
+            fh.write(content.encode("utf-8"))
+        except BaseException:
+            fh.close()
+            tmp.unlink(missing_ok=True)
+            raise
     try:
-        tmp.write_text(theme + '\n',encoding='utf-8')
-        os.replace(tmp, theme_file)
+        for attempt in range(12):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError:
+                if attempt == 11:
+                    raise
+                time.sleep(0.05)
     finally:
         tmp.unlink(missing_ok=True)
-    print('Default for new SYSLOG sessions: ' + theme)
+
+
+def theme_action(theme):
+    if theme == "get":
+        print((saved_theme() or {"id": "matrix"})["id"])
+    elif theme == "list":
+        print("\n".join(theme_ids()))
+    elif theme in theme_ids():
+        directory = config_dir()
+        directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        atomic_write(directory / "theme.txt", theme + "\n")
+        print("Default for new TandemTerminal sessions: " + theme)
+    else:
+        raise ValueError("Choose a theme ID: " + ", ".join(theme_ids()))
+
 
 def terminal_page():
-    """Bundle trusted local theme resources once, before starting the session."""
     def include(match):
         kind, name = match.groups()
-        if kind == 'FILE':
+        if kind == "FILE":
             return render(name)
-        if kind == 'FONT':
-            resource, mime = assets / 'fonts' / (name + '.woff2'), 'font/woff2'
-        elif name.endswith('.png'):
-            resource, mime = assets / 'images' / name, 'image/png'
+        if kind == "FONT":
+            resource, mime = ASSETS / "fonts" / (name + ".woff2"), "font/woff2"
+        elif name.endswith(".png"):
+            resource, mime = ASSETS / "images" / name, "image/png"
         else:
-            resource, mime = assets / 'images' / (name + '.webp'), 'image/webp'
-        return 'data:' + mime + ';base64,' + base64.b64encode(resource.read_bytes()).decode('ascii')
+            resource, mime = ASSETS / "images" / (name + ".webp"), "image/webp"
+        return "data:" + mime + ";base64," + base64.b64encode(resource.read_bytes()).decode("ascii")
+
     def render(name):
-        template = (assets / name).read_text(encoding='utf-8')
-        return re.sub(r'@@(FILE|IMAGE|FONT):([a-z0-9-]+(?:\.[a-z]+)?)@@', include, template)
-    return render('terminal.html').replace('@@PREFERENCE@@',json.dumps(saved_theme()))
+        template = (ASSETS / name).read_text(encoding="utf-8")
+        return re.sub(r"@@(FILE|IMAGE|FONT):([a-z0-9-]+(?:\.[a-z]+)?)@@", include, template)
 
-if len(sys.argv)<3: raise SystemExit('Usage: terminal.ps1 start|local|guest|section|finish folder [text] or theme id')
-if sys.argv[1]=='theme':
-    set_theme(sys.argv[2].lower())
-    raise SystemExit(0)
-op=sys.argv[1];folder=Path(sys.argv[2]).resolve();msg=sys.argv[3] if len(sys.argv)>3 else ''
-if op not in ('start','guest','local','section','finish'):raise SystemExit('Unknown log operation')
-if op in ('local','guest','section') and not msg.strip():raise SystemExit('Supply a command or heading')
-html=folder/'Ubuntu VM Live.html';js=folder/'Ubuntu VM log.js'
-if op=='start':
-    page=terminal_page()
-    folder.mkdir(parents=True,exist_ok=False)
-    html.write_text(page,encoding='utf-8')
-if not html.is_file():raise SystemExit('Start a new session first')
-lock=(folder/'.writing').open('a+b')
-try:msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
-except OSError:raise SystemExit('A command is active in this log. Serialize commands.')
-prefix='window.receiveVM('
-if op=='start':
-    data=dict(entries=[],guest='bash',done=False)
-else:
-    raw=js.read_text(encoding='utf-8')
-    if not raw.startswith(prefix) or not raw.endswith(');\n'):raise SystemExit('Unexpected terminal data format')
-    data=json.loads(raw[len(prefix):-3])
-    if data['done']:raise SystemExit('Saved session. Use a new folder.')
-    for row in data['entries']:row[5]='early'
-source='vm' if op=='guest' else 'win'
-last_flush=0
-def flush():
-    global last_flush
-    data.update(now=now(),key=uuid.uuid4().hex)
-    temp=folder/'.log-update.tmp'
-    text=json.dumps(data,ensure_ascii=True,separators=(',',':')).replace('<',r'\u003c')
-    temp.write_bytes((prefix+text+');\n').encode('utf-8'))
-    for n in range(12):
-        try:os.replace(temp,js);break
-        except PermissionError:
-            if n==11:raise
-            time.sleep(.05)
-    last_flush=time.monotonic()
-def record(kind,s,print_line=False):
-    ms=now()
-    dt=datetime.datetime.fromtimestamp(ms//1000).astimezone()
-    stamp=dt.strftime('%H:%M:%S')+'.%03d'%(ms%1000)
-    detail=dt.strftime('%Y-%m-%d ')+stamp+' '+dt.strftime('%z')
-    safe=clean(s)
-    if not kind:
-        if re.search(r'(?i)^\s*(E:|fatal|traceback)|\b(error|failed|timeout|timed out|permission denied|not found|refused)\b',safe):kind='err'
-        elif re.search(r'(?i)^\s*W:|\bwarn(ing)?\b',safe):kind='warn'
-    data['entries'].append([stamp,detail,source,kind,safe,'live'])
-    data['changed']=ms
-    if print_line:print(safe,flush=True)
-    if time.monotonic()-last_flush>.65:flush()
-def execute():
-    if op=='start':
-        record('mark',msg or 'Session started');print(html);return 0
-    if op=='section':record('mark',msg);return 0
-    if op=='finish':
-        data['done']=True;record('mark',msg or 'Session saved');print(html);return 0
-    for line in msg.splitlines():record('cmd',line)
-    flush()
-    if op=='guest':
-        alias=os.getenv('TANDEM_SSH_HOST','')
-        if not re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]*',alias):raise SystemExit('Set TANDEM_SSH_HOST to a trusted SSH alias')
-        args=['ssh.exe','-T','-o','BatchMode=yes','-o','StrictHostKeyChecking=yes','-o','ConnectTimeout=10','-o','ServerAliveInterval=15','-o','ServerAliveCountMax=3',alias,'bash -s']
-        # The SSH server address is the third field of SSH_CONNECTION.
-        payload=("printf '__VM_ADDRESS__%s\\n' \"$SSH_CONNECTION\"\n"+msg.replace('\r','')+'\n').encode()
+    return render("terminal.html").replace("@@PREFERENCE@@", json.dumps(saved_theme()))
+
+
+def local_shell():
+    requested = os.environ.get("TANDEM_SHELL") or settings().get("shell")
+    choices = [requested] if requested else (["pwsh", "powershell"] if os.name == "nt" else ["sh"])
+    for name in choices:
+        if name not in ("pwsh", "powershell", "bash", "sh"):
+            raise ValueError("TANDEM_SHELL must be pwsh, powershell, bash or sh")
+        path = shutil.which(name)
+        if path:
+            return name, path
+    raise ValueError("Local shell unavailable. Install " + " or ".join(choices) + " or set TANDEM_SHELL.")
+
+
+def ssh_host():
+    host = os.environ.get("TANDEM_SSH_HOST", settings().get("ssh_host", ""))
+    if host and not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", host):
+        raise ValueError("Invalid SSH host alias. Use a single name from your SSH config.")
+    return host
+
+
+def doctor():
+    print(f"TandemTerminal · Python {sys.version.split()[0]} · {sys.platform}")
+    shell, _ = local_shell()
+    print("Local shell:", shell)
+    page = terminal_page()
+    if SNAPSHOT not in page or "@@FILE:" in page:
+        raise ValueError("The viewer assets are incomplete")
+    print("Offline viewer ready · themes:", len(theme_ids()))
+    if not ssh_host():
+        print("SSH optional · no host configured")
+    elif not shutil.which("ssh"):
+        raise ValueError("An SSH host is configured but OpenSSH is missing")
     else:
-        body="[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)\n"+msg+"\nif(!$?){if($LASTEXITCODE){exit $LASTEXITCODE};exit 1}\n"
-        args=['pwsh.exe','-NoProfile','-NonInteractive','-Command',body]
-        payload=None
-    p=subprocess.Popen(args,stdin=subprocess.PIPE if payload else subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
-    if payload:
-        import threading
-        def write():
-            try:
-                with p.stdin:p.stdin.write(payload)
-            except BrokenPipeError:pass
-        threading.Thread(target=write,daemon=True).start()
-    private=False;identify=op=='guest'
-    for raw in p.stdout:
-        line=raw.decode('utf-8','replace').rstrip('\r\n')
-        if identify and line.startswith('__VM_ADDRESS__'):
-            identify=False
-            parts=line[len('__VM_ADDRESS__'):].split()
-            if len(parts)==4:
-                try:data['guest']='bash@'+str(ipaddress.ip_address(parts[2]))
-                except ValueError:pass
-            flush();continue
-        if re.search(r'-----BEGIN .*PRIVATE KEY',line):private=True
-        if private:
-            if '-----END ' in line and 'PRIVATE KEY' in line:
-                private=False;record('warn','[private block omitted]',True)
-            continue
-        record('',line,True)
-    rc=p.wait()
-    if rc:record('err','Exit status '+str(rc),True)
-    return rc
-try:
-    try:code=execute()
-    except Exception as exc:
-        record('err',type(exc).__name__+' while running the terminal helper',True);raise
-finally:
-    try:flush()
-    finally:
-        lock.close()
-        try:(folder/'.writing').unlink()
-        except OSError:pass
-sys.exit(code)
+        print("SSH configured · connection not tested")
 
+
+def command_for(op, command):
+    if op == "guest":
+        host = ssh_host()
+        if not host:
+            raise ValueError("Set TANDEM_SSH_HOST to a trusted SSH host alias before using guest.")
+        ssh = shutil.which("ssh")
+        if not ssh:
+            raise ValueError("Install OpenSSH to use guest")
+        args = [ssh, "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
+                "-o", "ConnectTimeout=10", "-o", "ServerAliveInterval=15",
+                "-o", "ServerAliveCountMax=3", host, "bash -s"]
+        script = "printf '__VM_ADDRESS__%s\\n' \"$SSH_CONNECTION\"\n" + command.replace("\r", "") + "\n"
+        return args, script.encode("utf-8")
+    shell, path = local_shell()
+    if shell in ("pwsh", "powershell"):
+        body = ("[Console]::OutputEncoding=[Text.UTF8Encoding]::new($false)\n" + command
+                + "\nif(!$?){if($LASTEXITCODE){exit $LASTEXITCODE};exit 1}\n")
+        return [path, "-NoProfile", "-NonInteractive", "-Command", body], None
+    return [path, "-c", command], None
+
+
+@contextmanager
+def writer_lock(folder):
+    # Keep one stable lock inode across invocations. An OS lock is released after a crash.
+    with (folder / ".writing").open("a+b") as handle:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise ValueError("Another command is active in this log. Serialize commands.") from exc
+        yield
+
+
+def now():
+    return time.time_ns() // 1_000_000
+
+
+def load_session(snapshot):
+    raw = snapshot.read_text(encoding="utf-8")
+    if not raw.startswith(PREFIX) or not raw.endswith(");\n"):
+        raise ValueError("Unexpected terminal data format")
+    data = json.loads(raw[len(PREFIX):-3])
+    if not isinstance(data, dict) or not isinstance(data.get("entries"), list) or "done" not in data:
+        raise ValueError("Invalid session snapshot")
+    if data["done"]:
+        raise ValueError("Saved session. Use a new folder.")
+    for row in data["entries"]:
+        if not isinstance(row, list) or len(row) != 6:
+            raise ValueError("Invalid session entry")
+        row[5] = "early"
+    return data
+
+
+class Session:
+    def __init__(self, snapshot, data):
+        self.path = snapshot
+        self.data = data
+        self.last_flush = 0
+
+    def flush(self):
+        self.data.update(now=now(), key=uuid.uuid4().hex)
+        text = json.dumps(self.data, ensure_ascii=True, separators=(",", ":")).replace("<", r"\u003c")
+        atomic_write(self.path, PREFIX + text + ");\n")
+        self.last_flush = time.monotonic()
+
+    def record(self, source, kind, safe):
+        ms = now()
+        dt = datetime.datetime.fromtimestamp(ms // 1000).astimezone()
+        stamp = dt.strftime("%H:%M:%S") + ".%03d" % (ms % 1000)
+        detail = dt.strftime("%Y-%m-%d ") + stamp + " " + dt.strftime("%z")
+        if not kind:
+            if ERROR.search(safe):
+                kind = "err"
+            elif WARNING.search(safe):
+                kind = "warn"
+        self.data["entries"].append([stamp, detail, source, kind, safe, "live"])
+        self.data["changed"] = ms
+        if time.monotonic() - self.last_flush > 0.65:
+            self.flush()
+
+    def output(self, stream, guest):
+        identify = guest
+        for raw in stream:
+            line = raw.decode("utf-8", "replace").rstrip("\r\n")
+            if identify and line.startswith("__VM_ADDRESS__"):
+                identify = False
+                fields = line[len("__VM_ADDRESS__"):].split()
+                if len(fields) == 4:
+                    try:
+                        self.data["guest"] = "bash@" + str(ipaddress.ip_address(fields[2]))
+                    except ValueError:
+                        pass
+                self.flush()
+                continue
+            yield line
+
+    def run(self, op, command):
+        args, payload = command_for(op, command)
+        source = "vm" if op == "guest" else "win"  # Preserve the v6 viewer's source IDs.
+        for line in sanitize(command.splitlines()):
+            self.record(source, "cmd", line)
+        self.flush()
+        with subprocess.Popen(args, stdin=subprocess.PIPE if payload else subprocess.DEVNULL,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT) as proc:
+            if payload:
+                # Drain output concurrently so a long stdin script cannot block on a full pipe.
+                def send():
+                    try:
+                        with proc.stdin:
+                            proc.stdin.write(payload)
+                    except BrokenPipeError:
+                        pass
+                threading.Thread(target=send, daemon=True).start()
+            for line in sanitize(self.output(proc.stdout, op == "guest")):
+                self.record(source, "", line)
+                print(line, flush=True)
+            code = proc.wait()
+        if code:
+            status = "Exit status " + str(code)
+            self.record(source, "err", status)
+            print(status, flush=True)
+        return code
+
+
+def session_action(op, folder, text):
+    html, snapshot = folder / PAGE, folder / SNAPSHOT
+    if op == "start":
+        page = terminal_page()
+        if folder.exists():
+            raise ValueError("Session folder already exists. Pick a new folder.")
+        folder.mkdir(mode=0o700, parents=True)
+    else:
+        if not html.is_file() and (folder / OLD_PAGE).is_file():
+            html, snapshot = folder / OLD_PAGE, folder / OLD_SNAPSHOT
+        if not html.is_file() or not snapshot.is_file():
+            raise ValueError("Start a new session first. Keep the HTML and JS files together.")
+    with writer_lock(folder):
+        if op == "start":
+            data = dict(entries=[], guest="bash", done=False)
+            atomic_write(html, page)
+        else:
+            data = load_session(snapshot)
+        session = Session(snapshot, data)
+        try:
+            if op in ("guest", "local"):
+                return session.run(op, text)
+            if op == "finish":
+                data["done"] = True
+            message = text or ("Session started" if op == "start" else "Session saved")
+            for line in sanitize(message.splitlines()):
+                session.record("win", "mark", line)
+        finally:
+            if session.data["entries"] and session.data["entries"][-1][5] == "live":
+                session.flush()
+    if op in ("start", "finish"):
+        print(html)
+    return 0
+
+
+def main(argv):
+    if not argv or argv in (["-h"], ["--help"], ["help"]):
+        print(HELP)
+        return 0
+    if argv == ["doctor"]:
+        doctor()
+        return 0
+    if len(argv) == 2 and argv[0] == "theme":
+        theme_action(argv[1].lower())
+        return 0
+    if len(argv) not in (2, 3) or argv[0] not in ("start", "finish", "section", "local", "guest"):
+        raise ValueError(HELP)
+    op, path = argv[:2]
+    text = argv[2] if len(argv) == 3 else ""
+    if op in ("section", "local", "guest") and not text.strip():
+        raise ValueError("Supply a command or heading")
+    return session_action(op, Path(path).expanduser().resolve(), text)
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    try:
+        sys.exit(main(sys.argv[1:]))
+    except (OSError, ValueError) as exc:
+        print(f"TandemTerminal: {exc}", file=sys.stderr)
+        sys.exit(1)
