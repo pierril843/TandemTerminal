@@ -16,7 +16,7 @@ assert.equal(ids[0],'matrix');
 assert.equal(themes[ids.indexOf('runescape')][2],'RuneScape');
 assert.equal(ids.length,29);
 assert.equal(new Set(ids).size,ids.length);
-assert.equal(sources.length,30);
+assert.equal(sources.length,29);
 assert(sources.every(s=>ids.includes(s.id==='osrs'?'runescape':s.id)));
 assert.ok(sources.every(s => [s.url,s.image].every(u => new URL(u).protocol==='https:')));
 
@@ -114,7 +114,7 @@ try {
   const next=fs.readFileSync(path.join(other,'Ubuntu VM Live.html'),'utf8');
   assert(next.includes('const windowsChoice={"id": "rei", "at":'));
   assert.equal(fs.readFileSync(path.join(log,'Ubuntu VM Live.html'),'utf8'),page);
-  console.log('Passed 29 themes, 31 offline images including the LCARS vector, four embedded fonts, preference priority, invalid data, log creation, execution, timestamps and finalization.');
+  console.log('Passed 29 themes, 30 offline images including the LCARS vector, four embedded fonts, preference priority, invalid data, log creation, execution, timestamps and finalization.');
 } finally {
   if(path.dirname(scratch)!==path.resolve(os.tmpdir())||!path.basename(scratch).startsWith('syslog-theme-check-'))throw Error('Unexpected test path');
   fs.rmSync(scratch,{recursive:true,force:true});
