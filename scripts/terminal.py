@@ -48,13 +48,18 @@ def terminal_page():
     """Bundle trusted local theme resources once, before starting the session."""
     def include(match):
         kind, name = match.groups()
-        if kind == 'IMAGE':
-            image = (assets / 'images' / (name + '.webp')).read_bytes()
-            return 'data:image/webp;base64,' + base64.b64encode(image).decode('ascii')
-        return render(name)
+        if kind == 'FILE':
+            return render(name)
+        if kind == 'FONT':
+            resource, mime = assets / 'fonts' / (name + '.woff2'), 'font/woff2'
+        elif name.endswith('.png'):
+            resource, mime = assets / 'images' / name, 'image/png'
+        else:
+            resource, mime = assets / 'images' / (name + '.webp'), 'image/webp'
+        return 'data:' + mime + ';base64,' + base64.b64encode(resource.read_bytes()).decode('ascii')
     def render(name):
         template = (assets / name).read_text(encoding='utf-8')
-        return re.sub(r'@@(FILE|IMAGE):([a-z0-9-]+(?:\.[a-z]+)?)@@', include, template)
+        return re.sub(r'@@(FILE|IMAGE|FONT):([a-z0-9-]+(?:\.[a-z]+)?)@@', include, template)
     return render('terminal.html').replace('@@PREFERENCE@@',json.dumps(saved_theme()))
 
 if len(sys.argv)<3: raise SystemExit('Usage: terminal.ps1 start|local|guest|section|finish folder [text] or theme id')

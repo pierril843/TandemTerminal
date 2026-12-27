@@ -13,6 +13,7 @@ const themes = JSON.parse(read('themes.json'));
 const sources = JSON.parse(read('sources.json'));
 const ids = themes.map(row => row[0]);
 assert.equal(ids[0],'matrix');
+assert.equal(themes[ids.indexOf('runescape')][2],'RuneScape');
 assert.equal(new Set(ids).size,15);
 assert.equal(sources.length,12);
 assert.ok(sources.every(s => [s.url,s.image].every(u => new URL(u).protocol==='https:')));
@@ -29,6 +30,35 @@ for(const value of ['broken','{"id":"bad","at":999}','{"id":"desk","at":499}']){
 for(const id of ids){
   assert.equal(savedIndex(themes,pref,()=>JSON.stringify({id,at:501})),ids.indexOf(id));
 }
+
+// Check the animation lifecycle without starting a browser or relying on wall time.
+function checkBraziers(){
+  let sync, pending = null;
+  const frames = [], motion = {matches:false}, root = {dataset:{theme:'matrix'}};
+  const canvas = i => ({width:96,height:112,getContext:()=>({
+    createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+    putImageData:frame=>{frames[i]=Buffer.from(frame.data)}
+  })});
+  const document = {documentElement:root,hidden:false,querySelectorAll:()=>[canvas(0),canvas(1)],addEventListener(){}};
+  vm.runInNewContext(read('flames.js'),{
+    document, matchMedia:()=>motion,
+    MutationObserver:class {constructor(cb){sync=cb} observe(){}},
+    requestAnimationFrame:cb=>{assert.equal(pending,null);pending=cb;return 1},
+    cancelAnimationFrame:()=>{pending=null}
+  });
+  assert.equal(pending,null);
+  root.dataset.theme='runescape';sync();
+  const start=frames[0];
+  assert(start.some((v,i)=>i%4===3 && v>0));
+  const tick=pending;pending=null;tick(50);
+  assert.notDeepEqual(frames[0],start);
+  assert.deepEqual(frames[0],frames[1]);
+  document.hidden=true;sync();assert.equal(pending,null);
+  document.hidden=false;motion.matches=true;sync();assert.equal(pending,null);
+  motion.matches=false;sync();assert.equal(typeof pending,'function');
+  root.dataset.theme='matrix';sync();assert.equal(pending,null);
+}
+checkBraziers();
 
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(),'syslog-theme-check-'));
 function run(ok,...args){
@@ -47,6 +77,10 @@ try {
   assert(!page.includes('@@'));
   assert(page.includes('const windowsChoice=null;'));
   assert.equal((page.match(/data:image\/webp;base64,/g)||[]).length,sources.length);
+  assert.equal((page.match(/data:image\/png;base64,/g)||[]).length,1);
+  assert.equal((page.match(/data:font\/woff2;base64,/g)||[]).length,1);
+  assert(page.includes('SIL Open Font License, Version 1.1'));
+  assert.equal((page.match(/<canvas class="brazier"/g)||[]).length,2);
   assert(!/(?:src=["']|url\(["']?)https?:/i.test(page));
   for(const id of ids)assert(page.includes('data-theme='+id),id);
   const script=page.split('<script>')[1].split('</script>')[0];
@@ -69,7 +103,7 @@ try {
   const next=fs.readFileSync(path.join(other,'Ubuntu VM Live.html'),'utf8');
   assert(next.includes('const windowsChoice={"id": "rei", "at":'));
   assert.equal(fs.readFileSync(path.join(log,'Ubuntu VM Live.html'),'utf8'),page);
-  console.log('Passed 15 palettes, 12 offline images, preference priority, invalid data, log creation, execution, timestamps and finalization.');
+  console.log('Passed 15 palettes, 13 offline images, embedded font, preference priority, invalid data, log creation, execution, timestamps and finalization.');
 } finally {
   if(path.dirname(scratch)!==path.resolve(os.tmpdir())||!path.basename(scratch).startsWith('syslog-theme-check-'))throw Error('Unexpected test path');
   fs.rmSync(scratch,{recursive:true,force:true});

@@ -1,0 +1,163 @@
+/* Jersey 10 Latin, https://fonts.gstatic.com/s/jersey10/v4/GftH7vZKsggXMf9n_J5n_5jh.woff2
+@@FILE:jersey-license.txt@@
+*/
+@font-face{font-family:'Jersey 10';src:url("@@FONT:jersey10-latin@@") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+html[data-theme=runescape]{
+ --bg:#100f0c;--paper:#493f34;--fg:#fff3d3;--ph:#ffab36;--hot:#ffcb56;--dim:#e1c08e;--rule:#89775e;--wash:#30271f;
+ --host:#8ae0ff;--vm:#ffe36d;--other:#ff8873;--hosttext:#cee9f9;--vmtext:#f6e0b6;--othertext:#ffb9ac;
+ --stone:url("@@IMAGE:runescape@@");--ui:url("@@IMAGE:runescape-ui.png@@");
+ --pixel:'Jersey 10',Consolas,monospace;--ink:#ff9c28;
+ --raised:inset 1px 1px #877962,inset -1px -1px #2b241d,0 1px #171511;
+ --recess:inset 1px 1px #15130f,inset -1px -1px #706350;
+ & body{background:radial-gradient(ellipse at top,#453d32,#191712 70%);text-shadow:1px 1px #000}
+ & main{padding:clamp(5px,1.5vw,20px) clamp(7px,2vw,32px);gap:0}
+ /* Align the fire with the lip of each bowl in the 383 × 503 stone backdrop. */
+ & header{--u:clamp(.46px,.08vw,.8px);
+   --wall:var(--stone) left calc(100% + 191 * var(--u)) / calc(383 * var(--u)) calc(503 * var(--u)) no-repeat;
+   background:radial-gradient(ellipse at 50% 130%,#a0aca2,#474e46 44%,#1d1e1b 95%);min-height:clamp(116px,16.4vh,158px);
+   border:8px solid transparent;border-image:var(--ui) 8 repeat;box-shadow:0 0 0 1px #000;isolation:isolate;
+   padding-inline:calc(130 * var(--u) + 1.5vw)}
+ & header:before,& header:after,& .gate:before,& .gate:after{content:"";position:absolute;inset:0 auto 0 0;z-index:-1;background:var(--wall)}
+ & header:before,& header:after{z-index:-2;left:calc(18 * var(--u));width:calc(383 * var(--u));mask-image:linear-gradient(90deg,black 75%,transparent)}
+ & header:after{left:auto;right:calc(18 * var(--u));transform:scaleX(-1)}
+ & .gate{display:flex;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+ & .gate:before,& .gate:after{width:calc(18 * var(--u))}
+ & .gate:before{transform:scaleX(-1)}
+ & .gate:after{left:auto;right:0}
+ & .brazier{position:absolute;left:0;bottom:calc(48 * var(--u) - 1px);width:calc(120 * var(--u));
+   height:min(76%,calc(140 * var(--u)));image-rendering:pixelated;filter:drop-shadow(0 0 9px #f872194f)}
+ & .brazier:last-child{left:auto;right:0}
+ /* Show the stone letters and sword from the existing title artwork. */
+ & .gate span{flex:none;filter:drop-shadow(0 2px 0 #191711) drop-shadow(0 3px 4px #000a)}
+ & .gate img{display:block;width:min(77vw,890px,90vh);transform:translate(1.5%,14%);
+   clip-path:polygon(28% 0,68% 0,68% 54%,64% 51%,60% 51%,55% 54%,49% 62%,44% 65%,43% 60%,41% 58%,39% 65%,36% 70%,32% 71%,28% 57%)}
+ & h1{font:400 clamp(21px,2.55vw,37px)/1 var(--pixel);letter-spacing:.45px;color:var(--ink);text-shadow:2px 2px #000,0 1px 5px #000}
+ & .meta{gap:2px}
+ & .meta :is(.status,small){font:400 20px/1 var(--pixel);text-shadow:1px 2px black;letter-spacing:.65px;text-transform:none;color:white}
+ & .meta .active{color:#79fc50}
+ & .meta .dot{box-shadow:1px 1px #000}
+ & .summary,& .lower,& footer,& .tools{background:var(--paper);border:2px solid #1b1813;box-shadow:var(--raised);padding:8px 12px}
+ & .summary{align-items:center;gap:14px}
+ & :is(.label,#themeLabel,#count,#timing){font:400 18px/1 var(--pixel);text-transform:none;letter-spacing:.4px}
+ & .label{color:var(--ink)}
+ & .panel{padding:0;background:#40382e;border:8px solid transparent;border-image:var(--ui) 8 repeat}
+ & .tools{gap:10px;flex-wrap:nowrap}
+ & .tools .right{min-width:0}
+ & .tools nav{flex-wrap:nowrap}
+ & .panel button,& .tools select,& .tools #machine,& .preferences button,& .legend b,& #choices,& #notice{
+    color:var(--ink);font:400 21px/1 var(--pixel);letter-spacing:.45px;text-transform:none;text-shadow:1px 2px black}
+ & .panel button,& .preferences button,& .tools :is(#machine,select,#q){
+   border:2px solid #181612;background:#4c4236;box-shadow:var(--raised);padding:5px 13px;min-height:39px}
+ & .panel button,& #saveTheme{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+ & .tools :is(select,#machine){min-width:0;padding:4px 6px 4px 11px;font-size:19px}
+ & .tools #machine option{background:var(--paper);color:var(--tone,#fff)}
+ & .tools #q{padding-inline:10px;background:#302921;box-shadow:var(--recess);color:#fff5db}
+ & :is(.panel button,.preferences button):hover,& .tools :is(#machine,select,#q):hover{color:#fff488;border-color:#211c15;background-color:#625341}
+ & .panel button[aria-pressed=true],& #theme[aria-expanded=true]{color:#fff134;background:#2a231e;box-shadow:var(--recess)}
+ /* The supplied Settings image provides the frame, stone tiles and icon sheet. */
+ & .tools nav button:before,& #copy:before,& #saveTheme:before,& #creditsButton:before{
+   content:"";display:inline-block;flex:none;width:29px;height:26px;
+   background-image:var(--ui);background-size:480px 314px;background-position:var(--sprite);image-rendering:pixelated}
+ /* Match the 2× Settings sprites pixel for pixel, including gaps inside the icons. */
+ & :is(#all,#saveTheme){--sprite:-20px -110px}
+ & :is(#all,#saveTheme):before{clip-path:path(evenodd,"M13 1H20V2H22V3H23V4H24V5H26V6H27V7H28V11H27V13H28V19H27V20H26V21H24V22H23V23H21V24H19V25H17V26H13V25H11V24H9V23H8V22H7V21H5V19H4V18H3V17H2V10H3V8H4V6H5V5H6V4H7V3H9V2H13ZM6 11H5V16H6Z")}
+ & #cmd{--sprite:-220px -78px}
+ & #cmd:before{width:32px;clip-path:path(evenodd,"M11 3H13V4H14V5H15V6H16V7H18V8H19V9H21V8H23V7H26V8H27V9H28V10H29V12H30V14H31V17H32V21H31V22H30V23H29V24H28V25H26V24H24V23H21V22H17V21H15V20H14V19H13V18H12V17H11V18H10V19H9V20H8V19H7V18H6V17H5V16H4V15H3V14H2V13H1V12H4V5H10V4H11ZM13 9H12V12H14V13H15V14H14V15H15V16H17V14H16V13H15V12H14V11H13Z")}
+ & #warn{--sprite:-163px -109px}
+ & #warn:before{clip-path:path(evenodd,"M10 1H19V3H21V5H23V7H25V9H26V18H25V20H23V22H21V24H19V25H10V24H8V22H6V20H4V18H2V9H4V7H6V5H8V3H10ZM11 5H10V7H12V9H14V11H15V13H17V14H19V16H21V18H23V9H21V7H19V5ZM7 9H6V18H8V20H10V22H19V20H17V18H15V16H14V14H12V13H10V11H8V9Z")}
+ & #copy{--sprite:-20px -206px}
+ & #copy:before{clip-path:path(evenodd,"M12 3H15V4H14V5H15V4H18V5H25V6H26V7H27V10H26V13H27V14H26V15H25V16H24V17H23V18H22V19H21V20H20V21H19V23H18V24H15V23H14V22H12V21H13V20H11V19H9V18H7V17H6V16H5V17H6V18H7V19H9V20H11V21H8V20H6V19H4V18H3V17H2V12H3V11H4V10H5V9H6V8H7V7H8V6H9V5H11V4H12Z")}
+ & #creditsButton{display:flex;align-items:center;justify-content:center;gap:0;padding:1px 4px;font-size:0;--sprite:-427px -84px}
+ & #creditsButton:before{width:16px;height:16px;clip-path:path(evenodd,"M2 0H13V1H14V2H15V13H14V14H13V15H2V14H1V13H0V2H1V1H2Z")}
+ & #follow:after{content:"Off";color:#ff6a52}
+ & #follow[aria-pressed=true]:after{content:"On";color:#67ff42}
+ & #log{padding:8px 12px;background:linear-gradient(105deg,#231f19,#302a24 65%,#26231d);border:2px solid #110f0b;
+   box-shadow:var(--recess);scrollbar-width:auto;scrollbar-color:#88745a #1b1814}
+ & #log .line:is(.mark,.prior){font:400 20px/1.1 var(--pixel);text-transform:none;letter-spacing:.7px;
+   color:var(--ink);background:#493f34;box-shadow:var(--raised);border:1px solid #151411;margin:11px 0 5px;padding-block:4px}
+ & .line .num{color:#cbbda6}
+ & #log .line:first-child{margin-top:0}
+ & .line:is(.mark,.prior) .num{font:12px/1.5 var(--mono)}
+ & .lower{padding-block:5px}
+ & .lower button{min-height:34px;padding:2px 12px}
+ & footer{border:7px solid transparent;border-image:var(--ui) 8 repeat;padding:6px 12px}
+ & .legend b{color:var(--tone);font-size:18px}
+ & #timing{font-size:16px}
+ & .preferences button{padding:4px 10px;min-height:34px;font-size:19px}
+ & #theme{width:178px}
+ & #themeIcon,& #choices [role=option] span:first-child{font:15px/1 'Segoe UI Emoji',sans-serif}
+ & #choices,& #notice{font-size:19px;border:7px solid transparent;border-image:var(--ui) 8 repeat}
+ & #choices [role=option]{padding-block:7px;box-shadow:var(--raised);border:1px solid #201a14}
+ & #choices [aria-selected=true],& #choices [role=option]:hover{color:yellow;font-weight:400}
+ & #choices .active{border-color:#ffcb56}
+}
+@media(max-width:1150px){
+ html[data-theme=runescape]{
+  & .panel .tools nav button{padding-inline:8px;gap:5px}
+  & .tools .right{gap:5px}
+  & .tools #q{width:clamp(108px,100vw - 780px,215px)}
+  & .tools :is(#machine,select){padding-inline:5px}
+ }
+}
+@media(max-width:990px){
+ html[data-theme=runescape]{
+  & .panel .tools nav button{font-size:19px}
+  & .tools nav{gap:4px}
+  & .tools #q{width:112px}
+  & .tools :is(#machine,select){font-size:17px}
+  & .tools{gap:5px;padding-inline:6px}
+  & .legend b{font-size:16px}
+  & #theme{width:161px}
+ }
+}
+@media(max-width:820px){
+ html[data-theme=runescape]{
+  & main{padding:5px}
+  & header{display:flex;flex-direction:column;justify-content:flex-end;min-height:133px;gap:2px;padding:0 0 5px}
+  & h1{font-size:21px;letter-spacing:1px}
+  & header .meta{margin:0;gap:10px}
+  & .meta :is(.status,small){font-size:16px}
+  & .gate img{width:min(117vw,590px);transform:translate(1.5%,-7%)}
+  & .tools{gap:5px;flex-wrap:wrap;padding:5px 6px}
+  & .tools :is(#machine,select,#q),& .tools nav button{min-height:31px;padding-block:2px}
+  & .tools .right{grid-template-columns:minmax(0,1fr) auto}
+  & .tools #q{right:6px;top:5px;height:34px;width:clamp(80px,100% - 337px,300px)}
+  & .panel .tools nav button{font-size:18px;padding:1px 6px;min-height:34px}
+  & .summary,& .lower,& footer{padding:5px 6px}
+  & .panel,& footer,& header{border-width:5px}
+  & #log{padding:6px 3px}
+  & #log .line:is(.mark,.prior){font-size:17px;letter-spacing:.4px}
+  & .line:is(.mark,.prior) .num{font-size:10px}
+  & #count{font-size:16px}
+  & .lower button,& .preferences button{font-size:18px;min-height:31px;padding:1px 7px;gap:5px}
+  & #theme{width:auto}
+  & #creditsButton{padding-inline:4px}
+ }
+}
+@media(max-width:490px){
+ html[data-theme=runescape]{
+  & .tools nav{gap:2px}
+  & .panel .tools nav button{font-size:17px;padding-inline:5px;gap:2px}
+  & .tools nav button:before{display:none}
+  & .tools #q{width:calc(100% - 206px);font-size:12px}
+  & .tools :is(#machine,select){font-size:16px}
+  & .lower{flex-wrap:nowrap}
+  & .lower .right{flex:none}
+  & .legend b{font-size:14px}
+  & #count{font-size:14px}
+  & .lower button{font-size:17px}
+  & #saveTheme:before,& #copy:before{display:none}
+  & .preferences button{padding-inline:5px;font-size:16px}
+ }
+}
+@media(max-height:600px){
+ html[data-theme=runescape]{
+  & main{padding-block:4px}
+  & header{min-height:103px;--u:.54px}
+  & .summary,& .lower,& .tools,& footer{padding-block:3px}
+  & .tools #q{top:3px}
+ }
+}
+@media(max-height:600px) and (max-width:820px){
+ html[data-theme=runescape] .gate img{width:343px;transform:translate(1.5%,-18%)}
+}
