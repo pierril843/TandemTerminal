@@ -1,4 +1,4 @@
-// Run on Windows with Node.js 20+, PowerShell 7, and the terminal's Python runtime.
+// Run the full theme pack with Node.js 20+ and Python 3.10+ on the PATH.
 // Only the disposable test log receives commands. No SSH or real preference writes.
 'use strict';
 const assert = require('node:assert/strict');
@@ -23,6 +23,13 @@ assert.ok(sources.every(s => [s.url,s.image].every(u => new URL(u).protocol==='h
 const scope = {};
 vm.runInNewContext(read('preferences.js'),scope);
 const savedIndex = scope.savedIndex;
+const oldKey='example.syslog.theme.v1',newKey='tandemterminal.theme.v1';
+const legacy={length:2,key:i=>['another-app',oldKey][i],getItem:key=>{
+  assert([oldKey,newKey].includes(key));
+  return key===oldKey?'old':null;
+}};
+assert.equal(scope.browserTheme(legacy),'old');
+assert.equal(scope.browserTheme({getItem:key=>key===newKey?'new':null}),'new');
 const pref = {id:'asuka',at:500};
 assert.equal(savedIndex(themes,null,()=>null),-1);
 assert.equal(savedIndex(themes,pref,()=>{throw Error('disabled')}),ids.indexOf('asuka'));
@@ -62,10 +69,23 @@ function checkBraziers(){
 }
 checkBraziers();
 
-const scratch = fs.mkdtempSync(path.join(os.tmpdir(),'syslog-theme-check-'));
+function pythonCommand(){
+  const override=process.env.TANDEM_PYTHON;
+  const candidates=override?[[override]]:[['python3'],['python']];
+  if(process.platform==='win32'&&!override)candidates.unshift(['py','-3']);
+  for(const command of candidates){
+    const [exe,...prefix]=command;
+    const probe=spawnSync(exe,[...prefix,'-I','-S','-c','import sys;sys.exit(sys.version_info < (3,10))'],{timeout:5000});
+    if(probe.status===0)return command;
+  }
+  throw Error('Install Python 3.10+ or set TANDEM_PYTHON to a Python executable.');
+}
+const [python,...prefix]=pythonCommand();
+const scratch = fs.mkdtempSync(path.join(os.tmpdir(),'tandem-theme-check-'));
+const pageName='TandemTerminal.html',logName='TandemTerminal.js';
 function run(ok,...args){
-  const result=spawnSync('pwsh.exe',['-NoProfile','-NonInteractive','-File',path.join(root,'scripts','terminal.ps1'),...args],{
-    encoding:'utf8',env:{...process.env,LOCALAPPDATA:scratch},timeout:18000
+  const result=spawnSync(python,[...prefix,'-B',path.join(root,'scripts','terminal.py'),...args],{
+    encoding:'utf8',env:{...process.env,TANDEM_CONFIG_DIR:path.join(scratch,'config')},timeout:18000
   });
   if(result.error)throw result.error;
   assert.equal(result.status===0,ok,result.stderr||result.stdout);
@@ -75,9 +95,11 @@ try {
   const log=path.join(scratch,'first log');
   assert.equal(run(true,'theme','get'),'matrix');
   run(true,'start',log,'Theme check');
-  const page=fs.readFileSync(path.join(log,'Ubuntu VM Live.html'),'utf8');
+  const page=fs.readFileSync(path.join(log,pageName),'utf8');
   assert(!page.includes('@@'));
-  assert(page.includes('const windowsChoice=null;'));
+  assert(page.includes('<title>TandemTerminal</title>'));
+  assert(page.includes('<h1>TandemTerminal</h1>'));
+  assert(page.includes('const sessionChoice=null;'));
   assert.equal((page.match(/data:image\/webp;base64,/g)||[]).length,sources.length-1);
   assert(page.includes('class="lineart-outline"')&&page.includes("Jason Weyermars"));
   assert.equal((page.match(/data:image\/png;base64,/g)||[]).length,1);
@@ -89,33 +111,33 @@ try {
   const script=page.split('<script>')[1].split('</script>')[0];
   new vm.Script(script);
   if(process.argv.includes('--browser')){
-    const check=spawnSync(process.execPath,[path.join(__dirname,'display.cjs'),path.join(log,'Ubuntu VM Live.html')],{
+    const check=spawnSync(process.execPath,[path.join(__dirname,'display.cjs'),path.join(log,pageName)],{
       encoding:'utf8',timeout:90000
     });
     if(check.error)throw check.error;
     assert.equal(check.status,0,check.stderr);
     console.log(check.stdout.trim());
   }
-  run(true,'local',log,"Write-Output 'Local display check'");
+  run(true,'local',log,'echo TandemDisplayCheck');
   run(true,'section',log,'Timestamps');
   run(true,'finish',log);
-  const snapshot=fs.readFileSync(path.join(log,'Ubuntu VM log.js'),'utf8');
+  const snapshot=fs.readFileSync(path.join(log,logName),'utf8');
   const data=JSON.parse(snapshot.slice('window.receiveVM('.length,-3));
-  assert(data.done && data.entries.some(r=>r[4]==='Local display check'));
+  assert(data.done && data.entries.some(r=>r[4]==='TandemDisplayCheck'));
   assert(data.entries.every(r=>/^\d\d:\d\d:\d\d\.\d{3}$/.test(r[0])));
   run(false,'section',log,'Should fail');
-  assert.equal(snapshot,fs.readFileSync(path.join(log,'Ubuntu VM log.js'),'utf8'));
+  assert.equal(snapshot,fs.readFileSync(path.join(log,logName),'utf8'));
   run(true,'theme','rei');
   run(false,'theme','invalid-id');
   assert.equal(run(true,'theme','get'),'rei');
   const other=path.join(scratch,'second log');
   run(true,'start',other,'Preference check');
   run(true,'finish',other);
-  const next=fs.readFileSync(path.join(other,'Ubuntu VM Live.html'),'utf8');
-  assert(next.includes('const windowsChoice={"id": "rei", "at":'));
-  assert.equal(fs.readFileSync(path.join(log,'Ubuntu VM Live.html'),'utf8'),page);
+  const next=fs.readFileSync(path.join(other,pageName),'utf8');
+  assert.equal(JSON.parse(next.match(/const sessionChoice=(.+?);/)[1]).id,'rei');
+  assert.equal(fs.readFileSync(path.join(log,pageName),'utf8'),page);
   console.log('Passed 29 themes, 31 offline images including the LCARS vector, four embedded fonts, preference priority, invalid data, log creation, execution, timestamps and finalization.');
 } finally {
-  if(path.dirname(scratch)!==path.resolve(os.tmpdir())||!path.basename(scratch).startsWith('syslog-theme-check-'))throw Error('Unexpected test path');
+  if(path.dirname(scratch)!==path.resolve(os.tmpdir())||!path.basename(scratch).startsWith('tandem-theme-check-'))throw Error('Unexpected test path');
   fs.rmSync(scratch,{recursive:true,force:true});
 }

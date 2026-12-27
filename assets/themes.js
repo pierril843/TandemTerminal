@@ -1,17 +1,17 @@
 function initThemes(){
  const choices=@@FILE:themes.json@@;
  const sources=@@FILE:sources.json@@;
- const windowsChoice=@@PREFERENCE@@;
- const key='tandem.syslog.theme.v1',trigger=$('theme'),list=$('choices'),save=$('saveTheme');
+ const sessionChoice=@@PREFERENCE@@;
+ const trigger=$('theme'),list=$('choices'),save=$('saveTheme');
  const indexOf=id=>choices.findIndex(row=>row[0]===id);
  let selected=0,active=0,stored=-1,noticeTimer,typeTimer,typed='';
  function loadDefault(){
-   return savedIndex(choices,windowsChoice,()=>localStorage.getItem(key));
+   return savedIndex(choices,sessionChoice,()=>browserTheme(localStorage));
  }
  function updateDefault(){
    stored=loadDefault();
    save.textContent=stored===selected?'★ Default':'Save default';
-   save.title=stored===selected?'Current default for this terminal':'Save as default for future chats in this browser profile';
+   save.title=stored===selected?'Current default for this terminal':'Save as default for future sessions in this browser profile';
    for(let i=0;i<choices.length;i++)list.children[i].querySelector('.star').textContent=i===stored?'★':'';
  }
  function notify(message){
@@ -98,12 +98,12 @@ function initThemes(){
  });
  save.onclick=()=>{
    try{
-     localStorage.setItem(key,JSON.stringify({id:choices[selected][0],at:Date.now()}));updateDefault();
+     localStorage.setItem(themeStorageKey,JSON.stringify({id:choices[selected][0],at:Date.now()}));updateDefault();
      if(stored!==selected)throw Error();
-     notify(choices[selected][2]+' saved for future chats in this browser profile.');
-   }catch{notify('Storage unavailable. Ask Codex to set '+choices[selected][2]+' as your SYSLOG default on this PC.')}
+     notify(choices[selected][2]+' saved in this browser profile.');
+   }catch{notify('Browser storage unavailable. Use the terminal’s theme command to save '+choices[selected][2]+'.')}
  };
- window.addEventListener('storage',e=>{if(e.key===key||e.key===null)updateDefault()});
+ window.addEventListener('storage',e=>{if(e.key===themeStorageKey||e.key===null)updateDefault()});
  for(const credit of sources){
    const row=document.createElement('div'),source=document.createElement('a'),file=document.createElement('a');
    const theme=choices[indexOf(credit.id==='osrs'?'runescape':credit.id)];

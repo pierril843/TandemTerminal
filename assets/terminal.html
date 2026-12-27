@@ -2,8 +2,9 @@
 <html lang="en" data-log-version="6" data-theme="matrix">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UBUNTU-22 // SYSLOG</title>
+<title>TandemTerminal</title>
 <style>
 @@FILE:base.css@@
 @@FILE:classic.css@@
@@ -25,22 +26,25 @@
 <footer>
  <div class="legend">
   <b class="win">Local</b>
-  <b class="vm" id="guestname">Ubuntu-22 / bash</b>
+  <b class="vm" id="guestname">Remote</b>
   <b class="other" title="Reserved for another device. No device is connected to this source.">Other</b>
   <span id="timing">Local time</span>
  </div>
+<!-- theme-pack:start -->
  <div class="preferences">
   <span id="themeLabel">Theme</span>
   <button id="theme" aria-haspopup="listbox" aria-expanded="false" aria-controls="choices" aria-labelledby="themeLabel themeName">
    <span id="themeIcon" aria-hidden="true"></span><span id="themeName">Matrix</span><span aria-hidden="true">▴</span>
   </button>
-  <button id="saveTheme" title="Save for future chats in this browser profile">Save default</button>
+  <button id="saveTheme" title="Save for future sessions in this browser profile">Save default</button>
   <button id="creditsButton" aria-label="Artwork credits" title="Artwork credits">ⓘ</button>
   <div id="choices" role="listbox" aria-label="Select theme" tabindex="-1" hidden></div>
   <div id="notice" role="status"></div>
  </div>
+<!-- theme-pack:end -->
 </footer>
 </main>
+<!-- theme-pack:start -->
 <dialog id="credits" aria-labelledby="creditsTitle">
  <form method="dialog"><h2 id="creditsTitle">Artwork sources</h2><button autofocus>Close</button></form>
  <div id="creditList"></div>
@@ -52,6 +56,7 @@
  Based on a work at <a href="https://piapro.net/license" target="_blank" rel="noopener noreferrer">piapro.net/license</a>.</p>
  <p>Images are sized for these headers and stored offline. Theme names and illustrations belong to their respective creators.</p>
 </dialog>
+<!-- theme-pack:end -->
 <script>
 @@FILE:skyline.js@@
 @@FILE:flames.js@@

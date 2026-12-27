@@ -23,7 +23,7 @@ function status(){
  $('when').textContent='LOG '+new Date(latest.changed).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',fractionalSecondDigits:3});
 }
 window.receiveVM=data=>{
- const label=data.guest||'bash';$('guestname').textContent='Ubuntu-22 / '+label;
+ const label=data.guest||'Remote';$('guestname').textContent=label;
  if($('machine').options){$('machine').options[0].textContent='Local + '+label;$('machine').options[2].textContent=label}
  latest=data;status();document.getElementById('timing').textContent=data.done?'Local time · Recorded on receipt':'Local time · Refresh 3s';if(data.key===stamp)return;stamp=data.key;
  rows=data.entries.map(([ts,detail,source,k,s,t])=>({ts,detail,source:source==='vm'||source==='win'?source:'other',k,s,t}));
@@ -38,8 +38,8 @@ window.receiveVM=data=>{
 };
 function refresh(){
  status();if(loading)return;loading=true;
- const s=document.createElement('script');s.src='Ubuntu%20VM%20log.js?v='+Date.now();
- s.onload=s.onerror=()=>{loading=false;s.remove();if(!latest)$('m').textContent='Keep the log file beside this page'};document.head.append(s)
+ const s=document.createElement('script');s.src='TandemTerminal.js?v='+Date.now();
+ s.onload=s.onerror=()=>{loading=false;s.remove();if(!latest)$('m').textContent='Keep TandemTerminal.js beside this page'};document.head.append(s)
 }
 for(const id of ['all','cmd','warn'])$(id).onclick=()=>{mode=id;for(const i of ['all','cmd','warn'])$(i).setAttribute('aria-pressed',String(i===id));render(true)};
 $('machine').onchange=()=>{$('machine').className=$('machine').value;render(true)};$('time').onchange=()=>render(true);$('q').oninput=()=>{if($('q').value)follow(false);render(true)};

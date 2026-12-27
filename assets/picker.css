@@ -1,9 +1,4 @@
-.legend,.preferences{display:flex;align-items:center;gap:12px;min-width:0}
-.legend{flex-wrap:wrap;row-gap:3px;letter-spacing:.15px}
-.legend b{color:var(--tone);font-size:12px;overflow-wrap:anywhere}
-.legend b:before{content:'';display:inline-block;width:7px;height:7px;background:currentColor;vertical-align:1px;margin-right:6px}
-#timing{font-size:11px;letter-spacing:.2px}
-.preferences{position:relative;gap:6px;margin-left:auto;max-width:100%;letter-spacing:.2px}
+.preferences{display:flex;align-items:center;min-width:0;position:relative;gap:6px;margin-left:auto;max-width:100%;letter-spacing:.2px}
 #themeLabel{margin-right:3px}
 .preferences button{padding:6px 9px;background:var(--paper);border:1px solid var(--rule);text-transform:none;letter-spacing:.1px;font:500 13px/1.35 'Segoe UI',sans-serif;white-space:nowrap}
 .preferences button:hover,#theme[aria-expanded=true]{background:var(--wash);border-color:var(--hot);color:var(--hot)}
@@ -49,11 +44,10 @@ html[data-theme=desk] #creditsButton{color:#000080}
 html[data-theme=desk] #choices{background:silver}
 html[data-theme=desk] #choices .active{color:white;background:navy}
 html[data-theme=desk] #choices .active .star{color:white}
-@media(max-width:1150px){#timing{display:none}}
-@media(max-width:900px){#themeLabel{display:none}.legend{gap:7px}.legend b{font-size:11px}}
+@media(max-width:900px){#themeLabel{display:none}}
 @media(max-width:820px){
- footer{gap:7px}.preferences,.legend{width:100%;justify-content:space-between}
- #theme{flex:1;width:auto}.legend b{font-size:10px}
+ .preferences{width:100%;justify-content:space-between}
+ #theme{flex:1;width:auto}
  .preferences button{font-size:12px}
  #saveTheme{min-width:88px}
 }
@@ -64,5 +58,4 @@ html[data-theme=desk] #choices .active .star{color:white}
  #theme{gap:4px}
  #saveTheme{min-width:76px}
  #choices{max-height:70dvh}
- .legend b:before{width:5px;height:5px;margin-right:3px}
 }
