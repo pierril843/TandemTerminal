@@ -1,21 +1,21 @@
 [
   {
     "id": "shinji",
-    "creator": "© khara · Evangelion 2.0",
-    "url": "https://www.evangelion.jp/2_0/chara.html",
-    "image": "https://www.evangelion.jp/2_0/img/chara/img_chara_pilots_a_01.jpg"
+    "creator": "© khara · EVA-01 via Nikkan Sports",
+    "url": "https://www.nikkansports.com/entertainment/photonews/photonews_nsInc_202010290000679-2.html",
+    "image": "https://www.nikkansports.com/entertainment/news/img/202010290000679-w1300_2.jpg"
   },
   {
     "id": "rei",
-    "creator": "© khara · Evangelion 2.0",
-    "url": "https://www.evangelion.jp/2_0/chara.html",
-    "image": "https://www.evangelion.jp/2_0/img/chara/img_chara_pilots_b_02.jpg"
+    "creator": "© khara · EVA-00 via Sina",
+    "url": "https://k.sina.cn/article_5979310491_p16465099b02700onx9.html",
+    "image": "https://n.sinaimg.cn/sinakd20123/119/w1439h1080/20200702/5911-ivwfwmn7652358.jpg"
   },
   {
     "id": "asuka",
-    "creator": "© khara · Evangelion 2.0",
-    "url": "https://www.evangelion.jp/2_0/chara.html",
-    "image": "https://www.evangelion.jp/2_0/img/chara/img_chara_pilots_c_01.jpg"
+    "creator": "© khara · EVA-02 via Lemino",
+    "url": "https://lemino.docomo.ne.jp/contents/Y3JpZDovL3BsYWxhLmlwdHZmLmpwL3ZvZC8wMDAwMDAwMDAwXzAwbWZjY29jb2E%3D",
+    "image": "https://img.lemino.docomo.ne.jp/cms/a143be5/a143be5_w1.jpg?auto=webp&quality=75&width=3840"
   },
   {
     "id": "nerv",

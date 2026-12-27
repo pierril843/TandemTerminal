@@ -1,10 +1,41 @@
 <div class="art eva" aria-hidden="true">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="-450 -54 900 108" focusable="false">
     <defs>
-      <clipPath id="eva-cam"><path d="M-67 -27L-55 -39H56L67 -28V27L55 39H-56L-67 28Z"/></clipPath>
-      <pattern id="eva-grid" width="4" height="4" patternUnits="userSpaceOnUse">
-        <path stroke="#000" stroke-opacity=".13" d="M0 3.5H4"/>
+      <!-- Keep the camera glass independent of the surrounding instrument readouts. -->
+      <path id="eva-screen" d="M-67 -27L-55 -39H56L67 -28V27L55 39H-56L-67 28Z"/>
+      <clipPath id="eva-tube"><rect x="-51" y="-38" width="102" height="76" rx="7"/></clipPath>
+      <pattern id="eva-grid" width="3" height="3" patternUnits="userSpaceOnUse">
+        <rect width="3" height="1" fill="#020510" opacity=".32"/>
+        <rect y="1" width="3" height=".55" fill="#befffa" opacity=".14"/>
       </pattern>
+      <radialGradient id="eva-falloff">
+        <stop offset=".52" stop-color="#030514" stop-opacity="0"/>
+        <stop offset=".89" stop-color="#030514" stop-opacity=".1"/>
+        <stop offset="1" stop-color="#010308" stop-opacity=".41"/>
+      </radialGradient>
+      <linearGradient id="eva-glass" x1=".3" y1="0" x2=".42" y2="1">
+        <stop stop-color="#d5faff" stop-opacity=".21"/>
+        <stop offset=".27" stop-color="#afffff" stop-opacity=".04"/>
+        <stop offset=".28" stop-color="#afffff" stop-opacity="0"/>
+        <stop offset=".79" stop-color="#233d52" stop-opacity="0"/>
+        <stop offset="1" stop-color="#70f6ff" stop-opacity=".1"/>
+      </linearGradient>
+      <filter id="eva-phosphor" color-interpolation-filters="sRGB" x="-5%" y="-5%" width="110%" height="110%">
+        <feColorMatrix type="matrix" values="1.09 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"/>
+        <feOffset dx=".32" result="red"/>
+        <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 1.11 0 0 0  0 0 1.13 0 0  0 0 0 1 0"/>
+        <feOffset dx="-.12"/>
+        <feBlend in2="red" mode="screen" result="signal"/>
+        <feGaussianBlur stdDeviation="1.25"/>
+        <feComponentTransfer>
+          <feFuncA type="linear" slope=".14"/>
+        </feComponentTransfer>
+        <feBlend in2="signal" mode="screen"/>
+      </filter>
+      <g id="eva-scale" fill="none" stroke="currentColor">
+        <path d="M56 -24H60M56 0H62M56 24H60" stroke-width="1.5"/>
+        <path d="M57 -20V-2M57 4V22" stroke-width="2" stroke-dasharray="1 3" opacity=".68"/>
+      </g>
       <pattern id="eva-warn" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)">
         <rect fill="var(--armor)" width="7" height="11"/>
       </pattern>
@@ -18,10 +49,27 @@
         <path class="eva-baseline" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="2 3" d="M86 0H441"/>
         <path stroke="var(--armor)" d="M294 -15L300 -9V9L294 15M299 -15L305 -9V9L299 15M304 -15L310 -9V9L304 15"/>
       </g>
+      <!-- The compact cells end at x=153. Instruments start at x=163. -->
+      <path id="eva-cell" d="M-7 0L-3.5 -6H3.5L7 0L3.5 6H-3.5Z"/>
+      <g id="eva-bank" stroke="var(--trace)" fill="var(--glass)" stroke-width="1">
+        <use href="#eva-cell" x="96" y="-7.25"/>
+        <use href="#eva-cell" x="96" y="7.25"/>
+        <use href="#eva-cell" x="108.5" y="-14.5" fill="var(--armor)" stroke="var(--armor)"/>
+        <use href="#eva-cell" x="108.5"/>
+        <use href="#eva-cell" x="108.5" y="14.5"/>
+        <use href="#eva-cell" x="121" y="-7.25"/>
+        <use href="#eva-cell" x="121" y="7.25" fill="var(--trace)"/>
+        <use href="#eva-cell" x="133.5" y="-14.5"/>
+        <use href="#eva-cell" x="133.5"/>
+        <use href="#eva-cell" x="133.5" y="14.5"/>
+        <use href="#eva-cell" x="146" y="-7.25"/>
+        <use href="#eva-cell" x="146" y="7.25"/>
+      </g>
       <g id="eva-bars" fill="none">
+        <use href="#eva-bank"/>
         <path stroke="currentColor" stroke-width="5" stroke-dasharray="4 4" d="M91 -29H152M91 29H152"/>
         <path stroke="var(--trace)" stroke-width="5" stroke-dasharray="4 4" d="M155 -29H264M155 29H264"/>
-        <path stroke="var(--armor)" stroke-width="1.5" d="M86 0H104L111 -12L114 10L118 -20L124 14L129 -5L135 0H149L155 -8L159 6L164 -12L170 7L175 -3L179 0H190L198 -16L202 12L207 -22L213 19L219 -6L225 3L228 0H248L252 -7L256 4L259 0H284"/>
+        <path stroke="var(--armor)" stroke-width="1.5" d="M163 0H174L180 -10L185 8L190 -19L196 17L201 -6L207 0H221L228 -11L234 9L239 -17L244 12L251 -5L257 0H284"/>
       </g>
       <g id="eva-target" fill="none" stroke="var(--trace)">
         <circle r="32"/><circle r="28" stroke="currentColor" stroke-dasharray="1 3" stroke-width="4"/>
@@ -29,6 +77,11 @@
         <path d="M-50 0H-6M6 0H48M0 -38V-5M0 5V38"/>
         <path d="M-65 0L-53 -12H-39M-65 0L-53 12H-39M65 0L53 -12H39M65 0L53 12H39"/>
         <circle r="4" fill="#ff6268" stroke="none"/>
+      </g>
+      <g id="eva-scope">
+        <use href="#eva-bank"/>
+        <use href="#eva-target" x="228"/>
+        <path stroke="currentColor" stroke-dasharray="1 3" stroke-width="7" d="M175 -22H199M175 22H199"/>
       </g>
       <g id="eva-fire">
         <path fill="url(#eva-honey)" d="M91 -33H252L284 0L252 33H91Z"/>
@@ -38,22 +91,33 @@
     </defs>
     <use href="#eva-rail"/><use href="#eva-rail" transform="scale(-1 1)"/>
     <g class="pilot-hud">
+      <use href="#eva-screen" fill="#020610"/>
       <g class="eva-pilot eva-01">
         <use href="#eva-bars"/><use href="#eva-bars" transform="scale(-1 -1)"/>
-        <image href="@@IMAGE:shinji@@" x="-67" y="-39" width="134" height="78" clip-path="url(#eva-cam)" preserveAspectRatio="xMidYMid slice"/>
+        <g clip-path="url(#eva-tube)">
+          <image href="@@IMAGE:shinji@@" x="-51" y="-38" width="102" height="76" preserveAspectRatio="xMidYMid meet" filter="url(#eva-phosphor)"/>
+        </g>
       </g>
       <g class="eva-pilot eva-00">
-        <use href="#eva-target" x="154"/><use href="#eva-target" x="-154"/>
-        <g fill="none" stroke="currentColor" stroke-dasharray="1 4" stroke-width="14">
-          <path d="M224 0H273M-224 0H-273"/>
+        <use href="#eva-scope"/><use href="#eva-scope" transform="scale(-1 1)"/>
+        <g clip-path="url(#eva-tube)">
+          <image href="@@IMAGE:rei@@" x="-51" y="-38" width="102" height="76" preserveAspectRatio="xMidYMid meet" filter="url(#eva-phosphor)"/>
         </g>
-        <image href="@@IMAGE:rei@@" x="-67" y="-39" width="134" height="78" clip-path="url(#eva-cam)" preserveAspectRatio="xMidYMid slice"/>
       </g>
       <g class="eva-pilot eva-02">
         <use href="#eva-fire"/><use href="#eva-fire" transform="scale(-1 -1)"/>
-        <image href="@@IMAGE:asuka@@" x="-67" y="-39" width="134" height="78" clip-path="url(#eva-cam)" preserveAspectRatio="xMidYMid slice"/>
+        <g clip-path="url(#eva-tube)">
+          <image href="@@IMAGE:asuka@@" x="-51" y="-38" width="102" height="76" preserveAspectRatio="xMidYMid meet" filter="url(#eva-phosphor)"/>
+        </g>
       </g>
-      <path fill="url(#eva-grid)" stroke="var(--armor)" d="M-67 -27L-55 -39H56L67 -28V27L55 39H-56L-67 28Z"/>
+      <g clip-path="url(#eva-tube)">
+        <rect x="-51" y="-38" width="102" height="76" fill="url(#eva-grid)"/>
+        <rect x="-51" y="-38" width="102" height="76" fill="url(#eva-falloff)"/>
+        <rect x="-51" y="-38" width="102" height="76" fill="url(#eva-glass)"/>
+        <path d="M-46 -24V-31H-38M46 -24V-31H38M-46 24V31H-38M46 24V31H38" stroke="#e6ffff" stroke-width="1.2" opacity=".8" fill="none"/>
+      </g>
+      <use href="#eva-scale"/><use href="#eva-scale" transform="scale(-1 1)"/>
+      <use href="#eva-screen" fill="none" stroke="var(--armor)"/>
       <g fill="none" stroke="currentColor">
         <path d="M-28 -43H-57L-71 -29V-14M28 -43H57L71 -29V-14M-28 43H-57L-71 29V14M28 43H57L71 29V14" stroke-width="2.5"/>
         <path d="M-76 -13V13M76 -13V13" stroke-width="6" stroke-dasharray="2 2"/>

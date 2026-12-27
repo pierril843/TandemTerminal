@@ -157,6 +157,7 @@ html[data-theme=shinji] .eva .eva-01,
 html[data-theme=rei] .eva .eva-00,
 html[data-theme=asuka] .eva .eva-02,
 html[data-theme=nerv] .eva .magi { display:block }
+html:is([data-theme=shinji],[data-theme=rei]) .eva .eva-baseline { display:none }
 html[data-theme=rei] header:after { background:repeating-linear-gradient(90deg,var(--trace) 0 1px,transparent 1px 4px) }
 html[data-theme=rei] header h1:before { font-style:italic }
 html[data-theme=rei] .panel button { clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%) }
@@ -166,7 +167,7 @@ html[data-theme=asuka] .panel button { clip-path:polygon(8px 0,100% 0,calc(100% 
 html[data-theme=asuka] .panel button:is([aria-pressed=true],:hover) { background:var(--armor); color:#170603; border-color:var(--hot) }
 html[data-theme=nerv] {
   header h1:before { font-family:"Times New Roman",serif; font-weight:bold; letter-spacing:-4px }
-  header h1:after { color:var(--hot) }
+  header h1:after { content:var(--pilot) "\A TOKYO-3"; color:var(--hot); white-space:pre; text-align:center; top:10px }
   header:after { background:repeating-linear-gradient(-45deg,var(--armor) 0 9px,transparent 9px 15px); height:6px }
   .eva .pilot-hud { display:none }
   .eva .eva-baseline { display:none }
@@ -176,6 +177,17 @@ html[data-theme=nerv] {
   #log .line:is(.mark,.prior) span+span:before { width:32px; background:repeating-linear-gradient(-55deg,var(--armor) 0 5px,transparent 5px 8px) }
   @media(max-width:760px) {
     header h1:before { letter-spacing:-2px }
+    header h1:after { top:3px }
     #log .line:is(.mark,.prior) .num { padding-left:4px }
   }
+}
+/* Keep the unit's bar colors visible when the side panels crop to the camera. */
+@media(max-width:460px) {
+  html:is([data-theme=shinji],[data-theme=asuka]) header:after {
+    height:5px; width:28%; right:15px;
+    background:repeating-linear-gradient(var(--angle),transparent 0 3px,var(--bg) 3px 6px),
+               linear-gradient(90deg,var(--armor) 0 46%,var(--hot) 46%);
+  }
+  html[data-theme=shinji] header:after { --angle:90deg }
+  html[data-theme=asuka] header:after { --angle:-55deg }
 }
