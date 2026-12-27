@@ -29,6 +29,7 @@ function initThemes(){
    selected=i;
    $('themeName').textContent=name;
    $('themeIcon').textContent=icon;
+   trigger.title=name;
    $('notice').textContent='';
    for(const option of list.children)option.setAttribute('aria-selected',String(option===list.children[i]));
    updateDefault();
@@ -68,15 +69,22 @@ function initThemes(){
  list.onkeydown=e=>{
    if(e.altKey||e.ctrlKey||e.metaKey)return;
    const k=e.key;
+   const columns=getComputedStyle(list).display==='grid'?2:1;
    if(k==='Tab'){close();return}
    if(k==='Escape')close();
    else if(k==='Enter'||k===' '){close();apply(active)}
-   else if(k==='ArrowUp'||k==='ArrowDown')highlight(active+(k==='ArrowUp'?-1:1));
+   else if(k==='ArrowLeft'||k==='ArrowRight')highlight(active+(k==='ArrowLeft'?-1:1));
+   else if(k==='ArrowUp'||k==='ArrowDown'){
+     const column=active%columns;
+     const last=column+Math.floor((choices.length-1-column)/columns)*columns;
+     highlight(k==='ArrowUp'?(active===column?last:active-columns):(active===last?column:active+columns));
+   }
    else if(k==='Home'||k==='End')highlight(k==='Home'?0:choices.length-1);
-   else if(k==='PageUp'||k==='PageDown')highlight(Math.max(0,Math.min(choices.length-1,active+(k==='PageUp'?-6:6))));
+   else if(k==='PageUp'||k==='PageDown')highlight(Math.max(0,Math.min(choices.length-1,active+(k==='PageUp'?-6:6)*columns)));
    else if(k.length===1){
      typed+=k.toLowerCase();clearTimeout(typeTimer);typeTimer=setTimeout(()=>typed='',650);
-     const match=choices.findIndex(c=>c[2].toLowerCase().includes(typed));
+     let match=choices.findIndex(c=>c[2].toLowerCase().startsWith(typed));
+     if(match<0)match=choices.findIndex(c=>c[2].toLowerCase().includes(typed)||c[0].startsWith(typed));
      if(match!==-1)highlight(match);
    }else return;
    e.preventDefault();e.stopPropagation();

@@ -87,6 +87,14 @@ try {
   for(const id of ids)assert(page.includes('data-theme='+id),id);
   const script=page.split('<script>')[1].split('</script>')[0];
   new vm.Script(script);
+  if(process.argv.includes('--browser')){
+    const check=spawnSync(process.execPath,[path.join(__dirname,'display.cjs'),path.join(log,'Ubuntu VM Live.html')],{
+      encoding:'utf8',timeout:90000
+    });
+    if(check.error)throw check.error;
+    assert.equal(check.status,0,check.stderr);
+    console.log(check.stdout.trim());
+  }
   run(true,'local',log,"Write-Output 'Local display check'");
   run(true,'section',log,'Timestamps');
   run(true,'finish',log);

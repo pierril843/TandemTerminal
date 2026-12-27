@@ -22,6 +22,16 @@
 #choices [aria-selected=true]{background:var(--wash);color:var(--hot);font-weight:600}
 #choices .active{border-color:var(--hot)}
 #choices [role=option]:hover{background:var(--wash);border-color:var(--dim)}
+#choices [role=option] span:nth-child(2){min-width:0;overflow-wrap:anywhere;text-wrap:balance}
+@media(min-width:821px){
+ #choices:not([hidden]){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:6px;
+  width:min(668px,100vw - 122px);max-height:min(77dvh,610px);overscroll-behavior:contain
+ }
+}
+@media(min-width:1151px){
+ html[data-theme] footer .preferences #theme{width:clamp(239px,21vw,277px)}
+}
 #notice{padding:12px;width:min(340px,90vw)}
 #notice:empty{display:none}
 dialog{width:min(640px,94vw);max-height:85dvh;padding:18px 24px;scrollbar-width:thin}
@@ -48,6 +58,7 @@ html[data-theme=desk] #choices .active .star{color:white}
  #saveTheme{min-width:88px}
 }
 @media(max-width:420px){
+ #choices [role=option]{gap:6px;padding-inline:6px}
  .preferences{gap:3px}
  .preferences button,html[data-theme=desk] :is(#theme,#saveTheme,#creditsButton){font-size:11px;padding:5px}
  #theme{gap:4px}
