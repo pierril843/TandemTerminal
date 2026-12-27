@@ -12,7 +12,7 @@ function render(reset=false){
  d.className='line '+x.k+' '+x.source;n.className='num';n.textContent=x.ts;n.title=x.detail+' · '+(x.source==='win'?'Local':x.source==='vm'?latest.guest:'Other');v.textContent=x.s;
  d.append(n,v);fragment.appendChild(d)}
  if(extend)box.append(fragment);else box.replaceChildren(fragment);
- $('count').textContent=shown.length.toLocaleString()+' of '+rows.length.toLocaleString()+' lines  ·  '+rows.filter(x=>x.k==='cmd').length.toLocaleString()+' commands';
+ $('count').textContent=shown.length.toLocaleString()+' of '+rows.length.toLocaleString()+' lines  ·  '+$('cmd').dataset.total+' commands';
  box.scrollTop=following?box.scrollHeight:reset?0:old;
 }
 function status(){
@@ -27,6 +27,10 @@ window.receiveVM=data=>{
  if($('machine').options){$('machine').options[0].textContent='Local + '+label;$('machine').options[2].textContent=label}
  latest=data;status();document.getElementById('timing').textContent=data.done?'Local time · Recorded on receipt':'Local time · Refresh 3s';if(data.key===stamp)return;stamp=data.key;
  rows=data.entries.map(([ts,detail,source,k,s,t])=>({ts,detail,source:source==='vm'||source==='win'?source:'other',k,s,t}));
+ // Session totals for the score panel, independent of the selected filter.
+ $('all').dataset.total=rows.length.toLocaleString();
+ $('cmd').dataset.total=rows.filter(x=>x.k==='cmd').length.toLocaleString();
+ $('warn').dataset.total=rows.filter(x=>x.k==='warn'||x.k==='err').length.toLocaleString();
  const hasOther=rows.some(x=>x.source==='other');
  $('machine').options[3].hidden=!hasOther;if(hasOther)$('machine').options[0].textContent='All sources';
  const last=rows.filter(x=>x.k==='cmd').pop();

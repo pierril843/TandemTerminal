@@ -48,12 +48,6 @@
     "image": "https://www.cyberpunk.net/build/images/edgerunners/top/cover-desktop@1x-76d278d6.jpg"
   },
   {
-    "id": "balatro",
-    "creator": "LocalThunk / Playstack",
-    "url": "https://store.steampowered.com/app/2379780/Balatro/",
-    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2379780/7a85430784e4d613cdb0547414d8cf16ffa45747/header.jpg?t=1790693638"
-  },
-  {
     "url": "https://piapro.net/intl/en_character.html",
     "id": "miku",
     "image": "https://piapro.net/intl/images/ch_img_miku.png",
@@ -70,5 +64,119 @@
     "id": "blackberry",
     "image": "https://assets.blackberry.com/f/286245462458556/400x400/8d9dc4fd15/blackberry-logo.webp",
     "creator": "BlackBerry Limited"
+  },
+  {
+    "id": "mother",
+    "creator": "20th Century Fox · Alien via Typeset In The Future",
+    "url": "https://typesetinthefuture.com/2014/12/01/alien/",
+    "image": "https://typesetinthefuture.com/wp-content/uploads/2016/06/alien_0_08_49.jpg?w=1000"
+  },
+  {
+    "id": "aperture",
+    "creator": "Valve · Aperture Laboratories via The Portal Wiki",
+    "url": "https://theportalwiki.com/wiki/Aperture_Science",
+    "image": "https://i1.theportalwiki.net/img/d/d0/ApertureLogo.png"
+  },
+  {
+    "id": "flynn",
+    "creator": "TRON · Light cycles via WallpaperFusion",
+    "url": "https://www.wallpaperfusion.com/Image/tron-light-cycles/2594/",
+    "image": "https://binaryfortressdownloads.com/Download/WPF/Images/2594/WallpaperFusion-tron-light-cycles-3840x1080.jpg"
+  },
+  {
+    "id": "hackers",
+    "creator": "MGM · Hackers via Art of the Title",
+    "url": "https://www.artofthetitle.com/title/hackers/",
+    "image": "https://i.vimeocdn.com/video/534765154-76b3a6eb48072439b468a2619def4f8dca8fb6df23baf771974ec01315b87ade-d?f=webp"
+  },
+  {
+    "id": "lain",
+    "creator": "Copland OS · Lain Wiki",
+    "url": "https://lain.wiki/wiki/Copland_OS",
+    "image": "https://lain.wiki/images/5/53/CoplandOS.png"
+  },
+  {
+    "id": "lain",
+    "creator": "Serial Experiments Lain · Lain Wiki",
+    "url": "https://lain.wiki/wiki/Copland_OS",
+    "image": "https://lain.wiki/images/5/58/Copland.jpg"
+  },
+  {
+    "id": "ibn",
+    "creator": "Divergence meter · Wallhaven",
+    "url": "https://wallhaven.cc/w/n6q3q7",
+    "image": "https://w.wallhaven.cc/full/n6/wallhaven-n6q3q7.jpg"
+  },
+  {
+    "id": "section9",
+    "creator": "Ghost in the Shell 2 · HUDS+GUIS",
+    "url": "https://www.hudsandguis.com/home/2011/10/17/ui-design-ghost-in-the-shell-2",
+    "image": "https://media.hudsandguis.com/1414366325340-CRARRB9E906IXQ2UHVCJ/stripInterfacing.jpg"
+  },
+  {
+    "id": "codec",
+    "creator": "Metal Gear Solid · KONAMI",
+    "url": "https://metalgear.konami.net/manual/mc1/mgs1/pc/en/page05.html",
+    "image": "https://metalgear.konami.net/manual/mc1/mgs1/pc/en/img/05_01.png"
+  },
+  {
+    "id": "eureka",
+    "creator": "© 2005 BONES · Episode 4 via TELASA",
+    "url": "https://www.telasa.jp/videos/126543",
+    "image": "https://image-cf.kddi-video.com/944/944d43c16e8688fb945f5f495ca27d3d/fit-background-transparent/1517806682/1080x608.png"
+  },
+  {
+    "id": "eureka",
+    "creator": "© 2005 BONES · BS Nippon TV",
+    "url": "https://www.bs4.jp/eurekaseven/",
+    "image": "https://www.bs4.jp/eurekaseven/images/78gv6m6vgb5srigp6wkqsr6kynh2lu.jpg"
+  },
+  {
+    "id": "lcars",
+    "creator": "Tim Davies · Enterprise-D MSD",
+    "url": "https://www.behance.net/gallery/78597439/Star-Trek-MSDs",
+    "image": "https://mir-s3-cdn-cf.behance.net/project_modules/2800_opt_1/d2983f78597439.5ca9dcb6c1288.jpg"
+  },
+  {
+    "id": "winamp",
+    "creator": "Winamp Classic · via Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Winamp-logo.svg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Winamp-logo.svg"
+  },
+  {
+    "id": "roci",
+    "creator": "Harrison Vincent · Roci, Prime Video SDCC",
+    "url": "https://www.behance.net/gallery/84032987/The-Expanse-Prime-Video-San-Diego-Comic-Con",
+    "image": "https://mir-s3-cdn-cf.behance.net/project_modules/fs/29d74784032987.5d521b23e47a0.png"
+  },
+  {
+    "id": "balatro",
+    "creator": "LocalThunk / Playstack · Logo",
+    "url": "https://www.playbalatro.com/press-kit",
+    "image": "https://www.playbalatro.com/press-kit/Logos/Balatro%20logo.png"
+  },
+  {
+    "id": "balatro",
+    "creator": "LocalThunk / Playstack · Joker",
+    "url": "https://www.playbalatro.com/",
+    "image": "https://www.playbalatro.com/_astro/main_card.CCEQ3skO_Z2jsFf3.png"
+  },
+  {
+    "id": "balatro",
+    "creator": "LocalThunk / Playstack · Background",
+    "url": "https://store.steampowered.com/app/2379780/Balatro/",
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2379780/page_bg_raw.jpg?t=1762516142"
+  },
+  {
+    "id": "capsule",
+    "creator": "Capsule Corp · Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/wiki/File:Capsule_Corp_Logo.svg",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/1/17/Capsule_Corp_Logo.svg"
+  },
+  {
+    "id": "ribbon",
+    "creator": "Red Ribbon Army · Dragon Ball Wiki",
+    "url": "https://dragonball.fandom.com/es/wiki/Red_Ribbon_Army",
+    "image": "https://vignette1.wikia.nocookie.net/dragonball/images/9/94/Red_Ribbon_Logo.png/revision/latest?cb=20150730194016&path-prefix=es"
   }
 ]

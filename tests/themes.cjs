@@ -14,8 +14,10 @@ const sources = JSON.parse(read('sources.json'));
 const ids = themes.map(row => row[0]);
 assert.equal(ids[0],'matrix');
 assert.equal(themes[ids.indexOf('runescape')][2],'RuneScape');
-assert.equal(new Set(ids).size,15);
-assert.equal(sources.length,12);
+assert.equal(ids.length,29);
+assert.equal(new Set(ids).size,ids.length);
+assert.equal(sources.length,30);
+assert(sources.every(s=>ids.includes(s.id==='osrs'?'runescape':s.id)));
 assert.ok(sources.every(s => [s.url,s.image].every(u => new URL(u).protocol==='https:')));
 
 const scope = {};
@@ -78,7 +80,7 @@ try {
   assert(page.includes('const windowsChoice=null;'));
   assert.equal((page.match(/data:image\/webp;base64,/g)||[]).length,sources.length);
   assert.equal((page.match(/data:image\/png;base64,/g)||[]).length,1);
-  assert.equal((page.match(/data:font\/woff2;base64,/g)||[]).length,1);
+  assert.equal((page.match(/data:font\/woff2;base64,/g)||[]).length,4);
   assert(page.includes('SIL Open Font License, Version 1.1'));
   assert.equal((page.match(/<canvas class="brazier"/g)||[]).length,2);
   assert(!/(?:src=["']|url\(["']?)https?:/i.test(page));
@@ -103,7 +105,7 @@ try {
   const next=fs.readFileSync(path.join(other,'Ubuntu VM Live.html'),'utf8');
   assert(next.includes('const windowsChoice={"id": "rei", "at":'));
   assert.equal(fs.readFileSync(path.join(log,'Ubuntu VM Live.html'),'utf8'),page);
-  console.log('Passed 15 palettes, 13 offline images, embedded font, preference priority, invalid data, log creation, execution, timestamps and finalization.');
+  console.log('Passed 29 themes, 31 offline images, four embedded fonts, preference priority, invalid data, log creation, execution, timestamps and finalization.');
 } finally {
   if(path.dirname(scratch)!==path.resolve(os.tmpdir())||!path.basename(scratch).startsWith('syslog-theme-check-'))throw Error('Unexpected test path');
   fs.rmSync(scratch,{recursive:true,force:true});

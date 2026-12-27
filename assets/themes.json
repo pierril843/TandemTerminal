@@ -10,8 +10,22 @@
   ["runescape","⚔️","RuneScape","#ff9b25","#524739"],
   ["cyber","⚡","Cyberpunk 2077","#fcee0a","#ff695e"],
   ["edgerunners","🌕","Cyberpunk · Edgerunners","#efff1f","#ff82ba"],
-  ["balatro","🃏","Balatro","#ff8070","#75c6ff"],
+  ["balatro","🃏","Balatro","#ff5851","#33a2fc"],
   ["lucid","🚙","UX 3.0","#cb9a90","#a7acd6"],
   ["blackberry","📱","BlackBerry · Sleek","#f0f4ff","#2296e8"],
-  ["miku","🎤","Hatsune Miku","#39e9d6","#ff568f"]
- ]
+  ["miku","🎤","Hatsune Miku","#39e9d6","#ff568f"],
+  ["mother","🛸","Alien · MU/TH/UR 6000","#72ff9c","#f7be58"],
+  ["aperture","🌀","Portal · Aperture Science","#00beef","#ff7914"],
+  ["flynn","🏍️","TRON · Flynn’s Terminal","#79e9ff","#ffb355"],
+  ["hackers","💽","Hackers · 1995","#32ffe0","#fa4dff"],
+  ["lain","💠","Lain · Copland OS","#63ddff","#6470fa"],
+  ["ibn","⌛","Steins;Gate · IBN 5100","#ff8d39","#bcebb4"],
+  ["section9","👁️","Ghost in the Shell · Section 9","#ff8a2a","#ffcf71"],
+  ["codec","📡","Metal Gear Solid · Codec","#8af8b2","#1e4c43"],
+  ["eureka","🏄","Eureka Seven","#47efff","#d0ff40"],
+  ["lcars","🖖","Star Trek · LCARS","#ff9966","#9999ff"],
+  ["winamp","🎧","Winamp Classic","#79fb16","#abb2cc"],
+  ["roci","🚀","The Expanse · Rocinante","#64e7ff","#cf324d"],
+  ["capsule","🟠","Capsule Corp · Dragon Radar","#8bee7b","#ffb828"],
+  ["ribbon","🎖️","Red Ribbon Army","#e62931","#f1ce98"]
+]
