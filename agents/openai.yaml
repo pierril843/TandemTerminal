@@ -1,0 +1,3 @@
+interface:
+  display_name: "Ubuntu VM Terminal"
+  short_description: "Log Windows and Ubuntu commands in one live terminal"
