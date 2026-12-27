@@ -42,6 +42,27 @@ $('machine').onchange=()=>{$('machine').className=$('machine').value;render(true
 $('follow').onclick=()=>follow(!following);
 box.addEventListener('wheel',e=>{if(e.deltaY<0)follow(false)},{passive:true});
 box.addEventListener('scroll',()=>{if(following&&box.scrollTop+box.clientHeight<box.scrollHeight-35)follow(false)});
-$('copy').onclick=async()=>{const txt=shown.map(x=>x.ts+'  '+x.s).join('\n');try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied'}catch{const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();$('copy').textContent='Copied'}setTimeout(()=>$('copy').textContent='Copy',1600)};
+// The two grid cells are a single record. Native browser selection inserts a newline
+// between the cells, so serialize only the selected text when copying from the log.
+function entryText(time,message){
+ return time&&message?time+'  '+message:time||message;
+}
+function selectedLogText(range){
+ const parent=range.commonAncestorContainer;
+ if(parent!==box&&!parent.classList?.contains('line'))return range.toString();
+ const fragment=range.cloneContents();
+ const text=row=>entryText(row.querySelector('.num')?.textContent||'',row.querySelector('span:not(.num)')?.textContent||'');
+ return parent===box?Array.from(fragment.children,text).join('\n'):text(fragment);
+}
+document.addEventListener('copy',e=>{
+ if(e.defaultPrevented||!e.clipboardData||document.activeElement?.matches('input,textarea,[contenteditable]'))return;
+ const sel=window.getSelection();
+ if(!sel||sel.isCollapsed||sel.rangeCount!==1)return;
+ const range=sel.getRangeAt(0);
+ if(!box.contains(range.commonAncestorContainer))return;
+ e.clipboardData.setData('text/plain',selectedLogText(range));
+ e.preventDefault();
+});
+$('copy').onclick=async()=>{const txt=shown.map(x=>entryText(x.ts,x.s)).join('\n');try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied'}catch{const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();$('copy').textContent='Copied'}setTimeout(()=>$('copy').textContent='Copy',1600)};
 document.addEventListener('keydown',e=>{if(e.defaultPrevented||document.querySelector('dialog[open]'))return;if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}else if(e.key==='Escape'&&document.activeElement===$('q')){$('q').value='';$('q').blur();render(true)}});
 initThemes();refresh();const refreshTimer=setInterval(()=>{if(latest?.done)clearInterval(refreshTimer);else refresh()},3000);
