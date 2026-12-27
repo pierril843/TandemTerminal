@@ -51,6 +51,13 @@ async function check(){
        fits:document.documentElement.scrollWidth<=innerWidth+1&&box.clientHeight>100};
     });
     assert.deepEqual(result,{id,all:expected,selection:'rint',button:expected,commands:1,fits:true},id+' at '+width);
+    if(id==='rei'){
+     const light=await p.evaluate(()=>({
+      scheme:getComputedStyle(document.documentElement).colorScheme,
+      surfaces:[document.body,box,$('choices')].map(el=>getComputedStyle(el).backgroundColor)
+     }));
+     assert.deepEqual(light,{scheme:'light',surfaces:Array(3).fill('rgb(255, 255, 255)')});
+    }
    }
    await p.locator('#theme').click();
    await p.keyboard.press('Home');await p.keyboard.press('ArrowDown');
