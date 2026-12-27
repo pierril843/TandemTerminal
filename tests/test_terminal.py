@@ -12,7 +12,9 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / "scripts" / "terminal.py"
-SHELL = "pwsh" if os.name == "nt" else "sh"
+SHELL = "sh"
+if os.name == "nt":
+    SHELL = "pwsh" if shutil.which("pwsh") else "powershell"
 HAS_SHELL = shutil.which(SHELL) is not None
 PREFIX = "window.receiveVM("
 
