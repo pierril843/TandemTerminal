@@ -56,6 +56,19 @@ async function check(){
    await p.keyboard.press('Home');await p.keyboard.press('ArrowDown');
    assert.equal(await p.locator('#choices').getAttribute('aria-activedescendant'),'choice-'+ids[width>820?2:1]);
    await p.keyboard.press('Escape');
+   await p.locator('#theme').click();
+   await p.locator('#choice-winamp').click();
+   await p.mouse.move(1,750);
+   const meters=()=>p.locator('.wa-bands').evaluate(el=>el.getAnimations({subtree:true})
+     .filter(a=>a.animationName==='wa-meter'&&a.playState==='running').length);
+   assert.equal(await meters(),0);
+   await p.emulateMedia({reducedMotion:'no-preference'});
+   assert.equal(await p.locator('header:hover').count(),0);
+   assert.equal(await meters(),32);
+   await p.locator('#theme').click();
+   await p.locator('#choice-matrix').click();
+   assert.equal(await meters(),0);
+   await p.emulateMedia({reducedMotion:'reduce'});
   }
   assert.deepEqual(errors,[]);
   console.log('Desktop and mobile theme selection, layout, filters, timestamp copying and partial selection passed.');

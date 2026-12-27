@@ -347,9 +347,10 @@ html[data-theme=winamp]{
  & #choices,& #notice,& dialog{background:#11111b;box-shadow:var(--bevel),0 12px 24px #0007}
  & #choices [aria-selected=true]{color:white}
  @media(prefers-reduced-motion:no-preference){
-   & header:hover .wa-bands i{animation:wa-meter 720ms steps(3,end) infinite alternate}
-   & header:hover .wa-bands i:nth-child(2n){animation-duration:450ms;animation-delay:-180ms}
-   & header:hover .wa-bands i:nth-child(3n){animation-duration:560ms;animation-delay:-310ms}
+   & .wa-bands i{animation:wa-meter 720ms steps(3,end) calc(var(--n) * -67ms) infinite alternate}
+   & .wa-bands i:nth-child(2n){animation-duration:450ms}
+   & .wa-bands i:nth-child(3n){animation-duration:560ms}
+   & .wa-bands i:nth-child(5n){animation-duration:830ms}
  }
  @media(max-width:1020px){
    & header{grid-template-columns:64px minmax(185px,1fr) minmax(120px,260px) auto;gap:8px}
