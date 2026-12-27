@@ -30,26 +30,6 @@ html[data-theme=runescape]{
  & .tools{padding-top:0}
  & .lower{padding-top:6px}
 }
-html[data-theme=lucid]{
- --bg:#0a1018;--paper:#172231;--fg:#e7e9ed;--ph:#fff7ed;--hot:#f5d3a8;--dim:#aab7c9;--rule:#354354;--wash:#1b2937;
- --host:#acccff;--vm:#f5cf97;--other:#8ae1c8;--hosttext:#c4d5ed;--vmtext:#e7d8bf;--othertext:#b5e7d9;
- & body{background:radial-gradient(ellipse 80% 48% at 50% 0%,#354760 0,#101925 57%,#090e14 100%);font-family:'Segoe UI',sans-serif}
- & header{background:linear-gradient(90deg,#1c2531,#344559,#1a2330);border:1px solid #576475;border-radius:24px;box-shadow:inset 0 1px #ffffff24,0 6px 16px #0003;min-height:120px}
- & h1{font-weight:300;letter-spacing:1.2px}
- & h1:before{display:block;content:'L U C I D';font:600 11px/1.8 'Segoe UI',sans-serif;letter-spacing:6px;color:#ebcea8;margin-bottom:3px}
- & .highway{display:flex;position:absolute;inset:0 0 0 8%;z-index:-1}
- & .highway img{height:100%;width:clamp(240px,28vw,398px);object-fit:cover;object-position:50% 56%;mask-image:linear-gradient(90deg,transparent,#000 29%,#000 72%,transparent)}
- & .status{color:var(--other);font-size:13px;letter-spacing:2px}
- & .dot{border-radius:50%}
- & .summary{padding:4px 12px}
- & .panel{border:1px solid #2e3947;background:#0b121cd9;padding:8px 14px;border-radius:20px}
- & .panel button,& .panel :is(input,select),& .preferences button{border-radius:20px;font-family:'Segoe UI',sans-serif;letter-spacing:.3px;text-transform:none;font-size:13px}
- & .panel nav{background:#182330;border-radius:24px;padding:2px;gap:1px}
- & .panel button:is([aria-pressed=true],:hover){background:#36495c;color:#fdf7ee;box-shadow:inset 0 1px #fff4}
- & .line.mark{border-radius:6px;background:linear-gradient(90deg,#2c3441,transparent);letter-spacing:1.7px}
- & .tools,& .lower{padding-block:5px}
- & footer{border:0;padding:0 9px}
-}
 html[data-theme=blackberry]{
  --bg:#08090c;--paper:#171a20;--fg:#ecf0f8;--ph:#f7f8fa;--hot:#80cfff;--dim:#aeb9c8;--rule:#40454f;--wash:#192b40;
  --host:#f1f5fa;--vm:#62c9ff;--other:#ff8b67;--hosttext:#d1d3da;--vmtext:#a1d4f0;--othertext:#ecbfb6;
@@ -99,10 +79,6 @@ html[data-theme=miku]{
  }
  html[data-theme=runescape] .gate img{max-width:none;width:154%;height:100%;object-fit:cover;object-position:center}
  html[data-theme=runescape] .gate{inset:0 0 0 59%;z-index:0;mask-image:linear-gradient(90deg,transparent,#000 13%)}
- html[data-theme=lucid] .highway img{height:100%;width:100%}
- html[data-theme=lucid] header{border-radius:12px}
- html[data-theme=lucid] h1:before{font-size:9px;margin:0}
- html[data-theme=lucid] .panel{padding:4px 8px;border-radius:9px}
  html[data-theme=blackberry] .handset{font-size:21px}
  html[data-theme=miku] .vocalist img{height:342px}
  html[data-theme=miku] h1:before{font-size:10px}
@@ -112,13 +88,11 @@ html[data-theme=miku]{
  html[data-theme=blackberry] .handset span{display:none}
  html[data-theme=blackberry] .handset img{width:56px;height:56px}
  html[data-theme=runescape] .gate img{height:auto;object-fit:contain;width:191%}
- html[data-theme=lucid] .highway img{height:auto;mask-image:linear-gradient(90deg,transparent,#000 23%,#000 82%,transparent)}
 }
 @media(max-width:430px){
  html:is([data-theme=lucid],[data-theme=runescape],[data-theme=miku]) h1{font-size:clamp(13px,3.8vw,16px);letter-spacing:-.45px}
  html:is([data-theme=lucid],[data-theme=runescape],[data-theme=miku]) .meta{gap:5px}
  html:is([data-theme=lucid],[data-theme=runescape],[data-theme=miku]) .meta small{font-size:9px}
- html[data-theme=lucid] .preferences button{font-size:11px}
  html[data-theme=miku] .vocalist img{height:310px}
 }
 html[data-theme=blackberry] .handset{mix-blend-mode:screen}
