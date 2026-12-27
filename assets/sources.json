@@ -133,9 +133,9 @@
   },
   {
     "id": "lcars",
-    "creator": "Tim Davies · Enterprise-D MSD",
-    "url": "https://www.behance.net/gallery/78597439/Star-Trek-MSDs",
-    "image": "https://mir-s3-cdn-cf.behance.net/project_modules/2800_opt_1/d2983f78597439.5ca9dcb6c1288.jpg"
+    "creator": "LCARdS · Galaxy class by Jason Weyermars (MIT)",
+    "url": "https://github.com/snootched/lcards/blob/7c84d8a34b1cb72dfd68852aaba1ca75ef4461c5/src/assets/msd/galaxy-class-lineart.svg",
+    "image": "https://raw.githubusercontent.com/snootched/lcards/7c84d8a34b1cb72dfd68852aaba1ca75ef4461c5/src/assets/msd/galaxy-class-lineart.svg"
   },
   {
     "id": "winamp",

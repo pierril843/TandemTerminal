@@ -78,7 +78,8 @@ try {
   const page=fs.readFileSync(path.join(log,'Ubuntu VM Live.html'),'utf8');
   assert(!page.includes('@@'));
   assert(page.includes('const windowsChoice=null;'));
-  assert.equal((page.match(/data:image\/webp;base64,/g)||[]).length,sources.length);
+  assert.equal((page.match(/data:image\/webp;base64,/g)||[]).length,sources.length-1);
+  assert(page.includes('class="lineart-outline"')&&page.includes("Jason Weyermars"));
   assert.equal((page.match(/data:image\/png;base64,/g)||[]).length,1);
   assert.equal((page.match(/data:font\/woff2;base64,/g)||[]).length,4);
   assert(page.includes('SIL Open Font License, Version 1.1'));
@@ -113,7 +114,7 @@ try {
   const next=fs.readFileSync(path.join(other,'Ubuntu VM Live.html'),'utf8');
   assert(next.includes('const windowsChoice={"id": "rei", "at":'));
   assert.equal(fs.readFileSync(path.join(log,'Ubuntu VM Live.html'),'utf8'),page);
-  console.log('Passed 29 themes, 31 offline images, four embedded fonts, preference priority, invalid data, log creation, execution, timestamps and finalization.');
+  console.log('Passed 29 themes, 31 offline images including the LCARS vector, four embedded fonts, preference priority, invalid data, log creation, execution, timestamps and finalization.');
 } finally {
   if(path.dirname(scratch)!==path.resolve(os.tmpdir())||!path.basename(scratch).startsWith('syslog-theme-check-'))throw Error('Unexpected test path');
   fs.rmSync(scratch,{recursive:true,force:true});

@@ -36,7 +36,12 @@ html[data-theme=lcars]{
  & h1:before{content:"U.S.S. ENTERPRISE  •  NCC-1701-D";display:block;font:600 15px/1.5 var(--face);letter-spacing:.8px;color:#c9c}
  & .lc-readout{display:flex;align-items:center;justify-content:center;position:static}
  & .lc-readout span{position:absolute;left:0;top:0;width:var(--rail);padding:2px 10px 8px 0;background:#99f;border-bottom:6px solid black;font:600 25px/1.1 var(--face);text-align:right;color:#000}
- & .lc-readout svg{display:block;width:100%;height:auto;max-width:342px;mix-blend-mode:screen}
+ & .lc-readout svg{display:block;width:100%;height:auto;max-width:clamp(390px,36vw,500px);--lcards-blue-medium-light:#99f}
+ & .lineart-inside{stroke-width:3.2;opacity:.85}
+ & .lineart-crease{stroke:#c9c;stroke-width:3.6}
+ & .lineart-outline{stroke:#fc6;stroke-width:6}
+ & .lineart-core{stroke:#f96;stroke-width:5;opacity:1}
+ @media(max-width:820px){& .lineart-outline{stroke-width:9}& .lineart-core{stroke-width:7}}
  & .meta :is(.status,small){font:600 17px/1.2 var(--face);letter-spacing:.8px}
  & .status{background:#fc6;border-radius:20px;padding:4px 14px 6px 28px;color:#000}
  & .dot{box-shadow:none;border-radius:100%;height:8px;width:8px}
@@ -88,7 +93,7 @@ html[data-theme=lcars]{
    & .panel button{min-height:28px;height:29px;padding-block:4px}
    & .tools nav:after{display:none}
    & header{min-height:80px}
-   & .lc-readout svg{max-width:245px}
+   & .lc-readout svg{max-width:269px}
    & .tools nav{bottom:126px;justify-content:stretch}
    & .tools nav button{flex:1}
    & .lower button{height:30px}
@@ -103,7 +108,7 @@ html[data-theme=lcars]{
    & header{min-height:87px;padding-bottom:12px;gap:4px}
    & h1{font-size:clamp(15px,3.4vw,22px)}
    & h1:before{font-size:12px;letter-spacing:.4px}
-   & .lc-readout svg{max-width:265px}
+   & .lc-readout svg{max-width:302px}
    & .lc-readout span{writing-mode:vertical-rl;font-size:13px;border-width:4px;height:52px;padding:0 6px 4px 0}
    & .meta :is(.status,small){font-size:13px;letter-spacing:.2px}
    & .status{padding:3px 8px 5px 12px}
