@@ -1,0 +1,181 @@
+/* EVA entry plugs and NERV central command. Source colors are independent
+   of the instrument colors, so the same log can be read under every skin. */
+html[data-theme=shinji] {
+  --bg:#0d0918; --paper:#1c1231; --wash:#261841; --fg:#e2d6ff;
+  --hot:#bcff51; --ph:#bcff51; --dim:#b79ddd; --rule:#7252ae;
+  --host:#c5a0ff; --vm:#c0ff61; --other:#ffa451;
+  --hosttext:#d8c4ef; --vmtext:#cbdab3; --othertext:#f4c59d;
+  --unit:"EVA-01"; --pilot:"SHINJI IKARI"; --armor:#aa78f8;
+  --glass:#271345; --trace:#915bd4; --pattern:repeating-linear-gradient(120deg,transparent 0 22px,#9c70f512 22px 23px);
+}
+html[data-theme=rei] {
+  --bg:#060e19; --paper:#0d2135; --wash:#102d47; --fg:#d6f1ff;
+  --hot:#9cdcff; --ph:#c5f4ff; --dim:#90b9d7; --rule:#3b739a;
+  --host:#f0f5ff; --vm:#60ddff; --other:#ff918f;
+  --hosttext:#ced8e6; --vmtext:#a0d7ef; --othertext:#ffc4cb;
+  --unit:"EVA-00"; --pilot:"REI AYANAMI"; --armor:#e4efff;
+  --glass:#143758; --trace:#50a8e1; --pattern:repeating-linear-gradient(90deg,transparent 0 19px,#7cd4ff11 19px 20px);
+}
+html[data-theme=asuka] {
+  --bg:#160606; --paper:#2c0d0b; --wash:#42130d; --fg:#ffe5cb;
+  --hot:#ffd459; --ph:#ff8363; --dim:#f4a088; --rule:#a9422a;
+  --host:#ff8069; --vm:#ffde62; --other:#6afacf;
+  --hosttext:#ffc1ae; --vmtext:#edd696; --othertext:#acf1dc;
+  --unit:"EVA-02"; --pilot:"ASUKA LANGLEY"; --armor:#ff5640;
+  --glass:#500d08; --trace:#ff5036; --pattern:repeating-linear-gradient(-52deg,transparent 0 25px,#ff684612 25px 26px);
+}
+html[data-theme=nerv] {
+  --bg:#0e0906; --paper:#271309; --wash:#321908; --fg:#ffcc84;
+  --hot:#ffab37; --ph:#ff6449; --dim:#e0a273; --rule:#a0431b;
+  --host:#ffb23b; --vm:#51edbe; --other:#ff6b68;
+  --hosttext:#efc892; --vmtext:#a9dfce; --othertext:#ffada9;
+  --unit:"NERV"; --pilot:"CENTRAL DOGMA"; --armor:#ff4828;
+  --glass:#350f09; --trace:#ff642e; --pattern:repeating-linear-gradient(45deg,transparent 0 10px,#ff6f3812 10px 11px);
+}
+html:is([data-theme=shinji],[data-theme=rei],[data-theme=asuka],[data-theme=nerv]) {
+  body { background:linear-gradient(180deg,color-mix(in srgb,var(--glass) 60%,var(--bg)),var(--bg) 270px); text-shadow:none }
+  body:after { display:none }
+  header {
+    display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"unit art meta";
+    align-items:center; position:relative; isolation:isolate; padding:0 18px 0 22px;
+    gap:12px; height:106px; flex:none; border:0; border-block:1px solid var(--trace);
+    background:linear-gradient(110deg,var(--glass),var(--paper) 46%,var(--bg));
+    clip-path:polygon(0 0,calc(100% - 13px) 0,100% 13px,100% 100%,12px 100%,0 calc(100% - 12px));
+  }
+  header:before,header:after {
+    content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  }
+  header:before {
+    background:linear-gradient(90deg,var(--armor) 5px,transparent 5px),
+               linear-gradient(90deg,transparent calc(100% - 4px),var(--hot) 0),
+               linear-gradient(90deg,transparent 1%,var(--bg) 75%),var(--pattern);
+  }
+  header:after {
+    height:4px; width:184px; left:auto; right:14px;
+    background:repeating-linear-gradient(-55deg,var(--trace) 0 4px,transparent 4px 7px);
+  }
+  header h1 {
+    grid-area:unit; position:relative; margin:0; min-width:237px; font:700 16px/1.25 Consolas,monospace;
+    color:var(--fg); text-shadow:none; letter-spacing:2px; white-space:nowrap;
+  }
+  header h1:before {
+    content:var(--unit); display:block; color:var(--armor); margin-bottom:5px;
+    font:normal 45px/1.1 Impact,"Arial Black",sans-serif; letter-spacing:-1px;
+  }
+  header h1:after {
+    content:var(--pilot); display:block; position:absolute; top:17px; left:134px;
+    font:700 12px/1.2 "Arial Narrow",Arial,sans-serif; letter-spacing:.5px; margin:0;
+    color:var(--hot); animation:none; border-block:1px solid var(--trace); padding:3px 0;
+  }
+  header .meta {
+    grid-area:meta; flex-direction:column; align-items:end; justify-content:center;
+    gap:7px; flex-wrap:nowrap; padding:0 0 0 10px; border-left:1px solid var(--rule);
+  }
+  header .meta .status { font:700 16px/1 Consolas,monospace; color:var(--hot); letter-spacing:2px }
+  header .meta .status:before,header .meta .status:after { content:none }
+  header .meta .dot { width:12px; height:12px; box-shadow:none; clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%) }
+  header .meta small { font-size:12px; white-space:nowrap }
+  .art.eva {
+    display:block; grid-area:art; width:100%; height:100%; align-self:stretch; position:relative;
+    overflow:hidden; container-type:inline-size; mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
+    background:radial-gradient(ellipse at center,var(--glass),transparent 75%),
+      repeating-linear-gradient(transparent 0 12px,#ffffff09 12px 13px),
+      repeating-linear-gradient(90deg,transparent 0 12px,#ffffff09 12px 13px);
+  }
+  .art.eva svg {
+    position:absolute; left:50%; top:0; transform:translateX(-50%); width:auto; max-width:none;
+    height:100%; color:var(--hot); overflow:visible; font-family:Consolas,monospace;
+  }
+  .eva .eva-pilot,.eva .magi { display:none }
+  @container (max-width:460px) {
+    .eva .eva-magi-labels { display:none }
+  }
+  @container (max-width:150px) {
+    .art.eva svg { height:min(100%,68cqw); top:50%; transform:translate(-50%,-50%) }
+  }
+  .summary { margin-block:2px }
+  .summary .label { color:var(--armor); font-weight:700; letter-spacing:1.4px }
+  .panel .tools,.panel .lower { border-color:var(--rule) }
+  .panel .tools { padding-bottom:7px }
+  .panel button {
+    font-family:"Arial Narrow",Arial,sans-serif; font-weight:700; letter-spacing:.75px;
+    background:var(--wash); color:var(--fg); padding:6px 12px;
+    border:0; border-bottom:2px solid var(--trace);
+    clip-path:polygon(0 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%);
+  }
+  .panel button:before,.panel button:after { content:none }
+  .panel button:is([aria-pressed=true],:hover,:focus-visible) {
+    background:var(--hot); color:var(--bg); border-color:var(--armor);
+  }
+  .panel button:focus-visible { box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 3px var(--fg) }
+  #log .line .num { padding-left:6px }
+  #log .line:is(.mark,.prior) {
+    color:var(--hot); background:linear-gradient(90deg,var(--wash),var(--paper) 60%,transparent);
+    border:0; border-left:3px solid var(--armor); border-bottom:1px solid var(--rule); margin:10px 0 5px;
+    padding-block:4px; letter-spacing:1.3px;
+  }
+  #log .line:is(.mark,.prior) .num { color:var(--dim); opacity:1; padding-left:3px }
+  #log .line:is(.mark,.prior) span+span:before {
+    content:""; display:inline-block; width:21px; height:10px; margin-right:8px; vertical-align:middle;
+    background:repeating-linear-gradient(-60deg,var(--armor) 0 3px,transparent 3px 5px);
+  }
+  @media(max-width:760px) {
+    header { height:88px; padding:0 12px 0 14px; gap:4px }
+    header h1 { font-size:12px; letter-spacing:1px; min-width:166px }
+    header h1:before { font-size:31px; margin-bottom:3px }
+    header h1:after { left:92px; font-size:10px; top:9px; padding:2px 0; letter-spacing:0 }
+    header .meta { padding:0 0 0 4px; gap:5px }
+    header .meta small { font-size:10px }
+    header .meta .status { font-size:12px; letter-spacing:.5px }
+    .panel button { font-size:11px; padding:6px 7px; letter-spacing:.25px }
+    #log .line:is(.mark,.prior) { letter-spacing:.45px }
+    #log .line .num { padding-left:4px }
+    #log .line:is(.mark,.prior) .num { padding-left:1px }
+  }
+  @media(max-width:540px) {
+    header {
+      grid-template-columns:auto minmax(0,1fr); grid-template-rows:1fr auto;
+      grid-template-areas:"unit art" "meta art"; height:94px; padding-right:6px;
+    }
+    header:after { width:25%; right:10px }
+    header .meta { flex-direction:row; align-items:center; justify-content:start; padding:0 0 10px; border:0; gap:9px }
+    header .meta .status { font-size:10px; gap:4px }
+    header .meta .dot { width:8px; height:8px }
+    header .meta small { font-size:10px; letter-spacing:0 }
+    header h1 { align-self:end; margin-bottom:3px }
+  }
+  @media(max-width:355px) {
+    header { padding-left:10px }
+    header h1 { font-size:11px; letter-spacing:.5px; min-width:144px }
+    header h1:before { font-size:26px }
+    header h1:after { left:78px; top:6px; font-size:9px }
+    header .meta { gap:5px }
+    header .meta small { font-size:9px }
+  }
+}
+html[data-theme=shinji] .eva .eva-01,
+html[data-theme=rei] .eva .eva-00,
+html[data-theme=asuka] .eva .eva-02,
+html[data-theme=nerv] .eva .magi { display:block }
+html[data-theme=rei] header:after { background:repeating-linear-gradient(90deg,var(--trace) 0 1px,transparent 1px 4px) }
+html[data-theme=rei] header h1:before { font-style:italic }
+html[data-theme=rei] .panel button { clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%) }
+html[data-theme=rei] #log .line:is(.mark,.prior) span+span:before { background:radial-gradient(circle at 50%,#ff686e 0 2px,transparent 3px 4px,var(--hot) 4px 5px,transparent 5px); width:12px; height:12px }
+html[data-theme=asuka] header h1:before { transform:skew(-9deg); transform-origin:left bottom }
+html[data-theme=asuka] .panel button { clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%) }
+html[data-theme=asuka] .panel button:is([aria-pressed=true],:hover) { background:var(--armor); color:#170603; border-color:var(--hot) }
+html[data-theme=nerv] {
+  header h1:before { font-family:"Times New Roman",serif; font-weight:bold; letter-spacing:-4px }
+  header h1:after { color:var(--hot) }
+  header:after { background:repeating-linear-gradient(-45deg,var(--armor) 0 9px,transparent 9px 15px); height:6px }
+  .eva .pilot-hud { display:none }
+  .eva .eva-baseline { display:none }
+  .panel button { font-family:Consolas,monospace; border-color:var(--armor); clip-path:none }
+  #log .line:is(.mark,.prior) { border-left:0; border-block:1px solid var(--trace) }
+  #log .line:is(.mark,.prior) .num { padding-left:6px }
+  #log .line:is(.mark,.prior) span+span:before { width:32px; background:repeating-linear-gradient(-55deg,var(--armor) 0 5px,transparent 5px 8px) }
+  @media(max-width:760px) {
+    header h1:before { letter-spacing:-2px }
+    #log .line:is(.mark,.prior) .num { padding-left:4px }
+  }
+}

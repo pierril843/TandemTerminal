@@ -1,111 +1,53 @@
 <!doctype html>
-<html lang="en" data-log-version="5"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>UBUNTU-22 // SYSTEM LOG</title>
+<html lang="en" data-log-version="6" data-theme="matrix">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UBUNTU-22 // SYSLOG</title>
 <style>
-:root{color-scheme:dark;--bg:#010703;--fg:#8eeea1;--hot:#8dffa4;--dim:#62a873;--rule:#2f7c42;--ph:#39ff73}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 'Cascadia Mono',Consolas,'Courier New',monospace;text-shadow:0 0 7px #33ff6630}
-body:after{content:'';pointer-events:none;position:fixed;inset:0;background:repeating-linear-gradient(transparent 0 3px,#0002 3px 4px);z-index:5}
-main{max-width:1600px;height:100vh;height:100dvh;padding:clamp(10px,2vw,30px);margin:auto;display:flex;flex-direction:column;gap:10px}
-header,.row,nav,.right,footer,.status{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-header,.row,footer{justify-content:space-between}
-header{border-bottom:3px double var(--rule);padding-bottom:10px}
-h1{font-size:clamp(18px,2.2vw,26px);margin:0;font-weight:bold;letter-spacing:1px;line-height:1.25;color:var(--ph);text-shadow:0 0 11px #31ff6650}
-h1:before{content:'> ';color:var(--dim)}h1:after{content:'█';font-size:.82em;margin-left:8px;animation:blink 1.2s steps(1) infinite}
-@keyframes blink{50%{opacity:.1}}@media(prefers-reduced-motion:reduce){h1:after{animation:none}}
-.status,button,select,.label,footer,small{text-transform:uppercase;font-size:12px;letter-spacing:.55px}
-.status{display:inline-flex;color:var(--ph);gap:6px}.status:before{content:'['}.status:after{content:']'}
-.dot{height:7px;width:7px;background:currentColor;box-shadow:0 0 8px currentColor}
-.paused,footer,small,.label{color:var(--dim)}.meta{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
-.summary{display:flex;gap:12px;align-items:baseline;min-width:0}.label{flex:none}#last{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:14px;color:var(--hot)}
-.panel{display:flex;flex-direction:column;flex:1;min-height:0}
-.tools{padding:5px 0 10px;border-bottom:1px solid var(--rule)}.lower{border-top:1px solid var(--rule);padding:10px 0 0}
-button,select,input{font-family:inherit;border:0;border-radius:0;background:transparent;color:var(--fg);padding:5px 6px;line-height:1.35}
-button,select{cursor:pointer}
-button:before{content:'[ ' }button:after{content:' ]'}
-button[aria-pressed=true],button:hover,select:hover{background:var(--hot);color:#001907;text-shadow:none}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:1px dashed var(--ph);outline-offset:2px}
-select{border:1px solid var(--rule);background:#020e06}input{width:min(230px,44vw);border-bottom:1px dashed var(--rule);font-size:14px}
-input::placeholder{color:var(--dim)}::selection{background:#64fc8d;color:#001907}
-#log{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#235e34 #010703;padding:8px 0;font-size:14px;line-height:1.48;tab-size:4;overflow-anchor:none;font-variant-ligatures:none}
-.line{display:grid;grid-template-columns:60px minmax(0,1fr);padding-right:8px;overflow-wrap:anywhere;white-space:pre-wrap}
-.line:hover{background:#0a2511}.num{color:#497c54;text-align:right;font-size:12px;padding:2px 14px 0 0;user-select:none}
-.cmd{color:#57ff82}.mark,.prior{color:#a7ffb6;background:#092311;margin:7px 0 3px;padding-top:2px;padding-bottom:2px}.prior{border-left:2px solid var(--rule)}
-.warn{color:#d4f99e}.err{color:#c9ffd1;background:#143d1c;font-weight:bold}.err span+span:before{content:'!! ';color:var(--ph)}
-#log:empty:after{content:'> NO MATCHING LINES';color:var(--dim)}
-a{color:var(--fg);text-underline-offset:2px}footer{font-size:11px;border-top:1px dashed #1d4e2a;padding-top:7px}
-@media(max-width:760px){main{gap:6px}body{font-size:13px}header,nav,.right,.row{gap:4px}
-header{padding-bottom:6px}.tools,.lower{padding:5px 0}.line{grid-template-columns:40px minmax(0,1fr)}.num{font-size:10px;padding-right:9px}#log{font-size:12px}#last{font-size:12px}
-button,small,select,input,.status,.label{font-size:11px;letter-spacing:0}button,select{padding:5px 4px}.meta{gap:9px}input{width:42vw}footer{font-size:10px}.label{display:none}}
-.line{grid-template-columns:52px 42px minmax(0,1fr);--tone:#56ff83;--soft:#a1d6ab;--tint:#0b2c17;color:var(--soft)}
-.win{--tone:#67bbff;--soft:#a1c1da;--tint:#0d253d}
-.src{font-size:11px;font-weight:bold;padding:2px 4px 0 0;letter-spacing:.8px;color:var(--tone);user-select:none}
-.line .num{padding-right:10px}
-.line.cmd{color:var(--tone);font-weight:600;background:transparent}
-.line.warn,.line.err{background:var(--tint);color:var(--tone);font-weight:bold}
-.line.err span+span:before{content:none}
-.line.err .src,.line.warn .src{background:var(--tone);color:#020809;text-align:center;margin-right:7px;font-size:10px;align-self:start}
-.line.mark,.line.prior{border:0;border-top:1px dashed #558468;border-bottom:1px dashed #426a52;background:transparent;font-size:12px;font-weight:bold;letter-spacing:1.4px;text-transform:uppercase;color:#d3f4d7;padding:6px 0;margin:14px 0 7px;text-shadow:none}
-.line.mark .src,.line.prior .src{color:#7caa87}.mark .num,.prior .num{font-weight:400;letter-spacing:0}
-.line:hover{background:var(--tint)}
-#last.win{color:#67bbff}#last.vm{color:var(--ph)}
-#machine option{color:#bde5c7}#machine.win{color:#67bbff;border-color:#487599}
-#machine.vm{color:var(--ph)}
-@media(max-width:760px){.line{grid-template-columns:36px 32px minmax(0,1fr)}.src{font-size:10px}.line.mark,.line.prior{font-size:11px;letter-spacing:.7px}.line .num{padding-right:7px}input{width:32vw}}
-.line{grid-template-columns:112px minmax(0,1fr)}.line .num{color:var(--soft);opacity:.84;text-align:left;letter-spacing:0;font-weight:400;user-select:text;font-variant-numeric:tabular-nums}.line.mark .num,.line.prior .num{color:#9ebca7}.line.win{text-shadow:0 0 6px #4198ff30}
-#machine,#machine option,footer b{text-transform:none}#machine option[value=win]{color:#67bbff}#machine option[value=vm]{color:#57ff82}
-@media(max-width:760px){.line{grid-template-columns:88px minmax(0,1fr)}.line .num{padding-right:4px;font-size:10px}.right{max-width:100%}#machine{max-width:95vw}}
-</style></head><body><main>
-<header><h1>UBUNTU-22 // SYSLOG</h1><div class="meta"><div id="status" class="status"><i class="dot"></i><span id="m">SYNC</span></div><small id="when"></small></div></header>
-<div class="summary"><span class="label" id="lastlabel">LAST CMD</span><div id="last">Connecting…</div></div>
-<section class="panel"><div class="row tools">
-<nav aria-label="Show entries"><button id="all" aria-pressed="true">All</button><button id="cmd" aria-pressed="false">Commands</button><button id="warn" aria-pressed="false">Alerts</button></nav>
-<div class="right"><select id="machine" aria-label="Source"><option value="both">Local + bash</option><option value="win">Local</option><option value="vm">bash</option></select><select aria-label="Time range" id="time"><option value="both">Full history</option><option value="live">Latest batch</option><option value="early">Earlier</option></select><input type="search" id="q" placeholder="/ search" aria-label="Search session log"></div></div>
-<div id="log" tabindex="0" aria-label="Maintenance output"></div>
-<div class="row lower"><small id="count"></small><div class="right"><button id="copy">Copy</button><button id="follow" aria-pressed="true">Follow</button></div></div></section>
-<footer><span><b style="color:#67bbff">Local</b> · <b style="color:#57ff82"><span id="guestname">Ubuntu-22 / bash</span></b> · Local time · 3s refresh · Times recorded on receipt</span></footer></main>
+@@FILE:base.css@@
+@@FILE:classic.css@@
+@@FILE:eva.css@@
+@@FILE:digital.css@@
+@@FILE:featured.css@@
+@@FILE:picker.css@@
+</style>
+</head>
+<body>
+<main>
+@@FILE:panel.html@@
+<footer>
+ <div class="legend">
+  <b class="win">Local</b>
+  <b class="vm" id="guestname">Ubuntu-22 / bash</b>
+  <b class="other" title="Reserved for another device. No device is connected to this source.">Other</b>
+  <span id="timing">Local time</span>
+ </div>
+ <div class="preferences">
+  <span id="themeLabel">Theme</span>
+  <button id="theme" aria-haspopup="listbox" aria-expanded="false" aria-controls="choices" aria-labelledby="themeLabel themeName">
+   <span id="themeIcon" aria-hidden="true"></span><span id="themeName">Matrix</span><span aria-hidden="true">▴</span>
+  </button>
+  <button id="saveTheme" title="Save for future chats in this browser profile">Save default</button>
+  <button id="creditsButton" aria-label="Artwork credits" title="Artwork credits">ⓘ</button>
+  <div id="choices" role="listbox" aria-label="Select theme" tabindex="-1" hidden></div>
+  <div id="notice" role="status"></div>
+ </div>
+</footer>
+</main>
+<dialog id="credits" aria-labelledby="creditsTitle">
+ <form method="dialog"><h2 id="creditsTitle">Artwork sources</h2><button autofocus>Close</button></form>
+ <div id="creditList"></div>
+ <p>Hatsune Miku by Crypton Future Media, INC. 2007 is licensed under a
+ <a href="https://creativecommons.org/licenses/by-nc/3.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution-NonCommercial 3.0 Unported License</a>.
+ Based on a work at <a href="https://piapro.net/license" target="_blank" rel="noopener noreferrer">piapro.net/license</a>.</p>
+ <p>Images are sized for these headers and stored offline. Theme names and illustrations belong to their respective creators.</p>
+</dialog>
 <script>
-const $=id=>document.getElementById(id), box=$('log');
-let mode='all',latest=null,rows=[],shown=[],following=true,stamp='',loading=false;
-function follow(f){following=f;$('follow').setAttribute('aria-pressed',String(f));if(f)box.scrollTop=box.scrollHeight}
-function render(reset=false){
- const old=box.scrollTop, q=$('q').value.trim().toLowerCase(),time=$('time').value;
- const previous=shown,machine=$('machine').value;shown=rows.filter(x=>(machine==='both'||x.source===machine)&&(time==='both'||time===x.t)&&(!q||(x.ts+' '+x.s).toLowerCase().includes(q))&&(mode==='all'||(mode==='cmd'?x.k==='cmd':['err','warn'].includes(x.k))));
- let fragment=document.createDocumentFragment();
- const extend=!reset&&previous.length<=shown.length&&previous.every((x,i)=>x.s===shown[i].s&&x.ts===shown[i].ts&&x.k===shown[i].k&&x.source===shown[i].source);
- for(const x of (extend?shown.slice(previous.length):shown)){
- const d=document.createElement('div'),n=document.createElement('span'),v=document.createElement('span');
- d.className='line '+x.k+' '+x.source;n.className='num';n.textContent=x.ts;n.title=x.detail;v.textContent=x.s;
- d.append(n,v);fragment.appendChild(d)}
- if(extend)box.append(fragment);else box.replaceChildren(fragment);
- $('count').textContent=shown.length.toLocaleString()+' of '+rows.length.toLocaleString()+' lines  ·  '+rows.filter(x=>x.k==='cmd').length.toLocaleString()+' commands';
- box.scrollTop=following?box.scrollHeight:reset?0:old;
-}
-function status(){
- if(!latest)return;
- const fresh=Date.now()-latest.now<20000,done=latest.done;
- $('m').textContent=done?'Saved':fresh?'Live':'Idle';
- $('status').className='status '+(fresh||done?'active':'paused');
- $('when').textContent='LOG '+new Date(latest.changed).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',fractionalSecondDigits:3});
-}
-window.receiveVM=data=>{
- const label=data.guest||'bash';$('guestname').textContent='Ubuntu-22 / '+label;
- if($('machine').options){$('machine').options[0].textContent='Local + '+label;$('machine').options[2].textContent=label}
- latest=data;status();if(data.key===stamp)return;stamp=data.key;
- rows=data.entries.map(([ts,detail,source,k,s,t])=>({ts,detail,source,k,s,t}));
- const last=rows.filter(x=>x.k==='cmd').pop();
- $('last').textContent=last?last.ts+'  '+last.s:'Waiting for commands';$('last').className=last?last.source:'';render();
-};
-function refresh(){
- status();if(loading)return;loading=true;
- const s=document.createElement('script');s.src='Ubuntu%20VM%20log.js?v='+Date.now();
- s.onload=s.onerror=()=>{loading=false;s.remove();if(!latest)$('m').textContent='Keep the log file beside this page'};document.head.append(s)
-}
-for(const id of ['all','cmd','warn'])$(id).onclick=()=>{mode=id;for(const i of ['all','cmd','warn'])$(i).setAttribute('aria-pressed',String(i===id));render(true)};
-$('machine').onchange=()=>{$('machine').className=$('machine').value;render(true)};$('time').onchange=()=>render(true);$('q').oninput=()=>{if($('q').value)follow(false);render(true)};
-$('follow').onclick=()=>follow(!following);
-box.addEventListener('wheel',e=>{if(e.deltaY<0)follow(false)},{passive:true});
-box.addEventListener('scroll',()=>{if(following&&box.scrollTop+box.clientHeight<box.scrollHeight-35)follow(false)});
-$('copy').onclick=async()=>{const txt=shown.map(x=>x.ts+'  '+x.s).join('\n');try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied'}catch{const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();$('copy').textContent='Copied'}setTimeout(()=>$('copy').textContent='Copy',1600)};
-document.addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}else if(e.key==='Escape'&&document.activeElement===$('q')){$('q').value='';$('q').blur();render(true)}});
-refresh();const refreshTimer=setInterval(()=>{if(latest?.done)clearInterval(refreshTimer);else refresh()},3000);
-</script></body></html>
+@@FILE:skyline.js@@
+@@FILE:preferences.js@@
+@@FILE:themes.js@@
+@@FILE:log.js@@
+</script>
+</body>
+</html>

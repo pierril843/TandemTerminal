@@ -1,0 +1,35 @@
+<div aria-hidden="true" class="art wave">
+ <svg viewBox="0 0 500 48" preserveAspectRatio="none">
+ <path stroke="#ffc153" stroke-width="1.5" fill="none" d="M0 24H42l4 -6 6 12 6 -20 6 28 6 -14H120v-16h44v16h40v16h44v-16h40v-16h44v16h48l6 -6 6 12 6 -20 6 28 6 -14H500"/>
+ </svg>
+</div>
+<div aria-hidden="true" class="art sky">
+<svg viewBox="0 0 600 112" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".22" stop-color="white"/><stop offset=".8" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <mask id="edges"><rect width="600" height="112" fill="url(#fade)"/></mask>
+ <linearGradient id="disc" x2="0" y2="1"><stop stop-color="#ffef93"/><stop offset=".5" stop-color="#ff8c59"/><stop offset="1" stop-color="#ff2389"/></linearGradient>
+ <radialGradient id="sky"><stop stop-color="#ff448f"/><stop offset=".36" stop-color="#ab296b"/><stop offset=".73" stop-color="#582183"/><stop offset="1" stop-color="#221141"/></radialGradient>
+ <clipPath id="slits"><path d="M252 0h96v33h-96zm0 34h96v5h-96zm0 7h96v5h-96zm0 7h96v4h-96zm0 7h96v4h-96zm0 8h96v3h-96zm0 7h96v3h-96zm0 7h96v2h-96z"/></clipPath>
+ <g id="palm" fill="#100c26">
+ <path d="M0 0Q6 -28 -1 -58Q9 -35 5 0Z"/>
+ <path d="M0 -55Q-15 -70 -33 -52L-19 -57L-20 -55L-9 -57L-10 -55Z M0 -55Q-27 -57 -26 -33L-19 -44L-18 -41L-12 -49L-12 -47Z M0 -55Q-14 -44 -6 -29L-4 -41L-3 -39Z M0 -55Q16 -64 28 -43L17 -50L17 -48L10 -54L11 -51Z M0 -55Q17 -51 16 -29L11 -40V-37L7 -46L6 -42Z M0 -55Q-2 -72 19 -72L13 -68L14 -67L8 -65Z M0 -55Q-2 -73 -21 -76L-15 -70L-18 -70L-9 -64L-11 -64Z"/>
+ </g>
+ </defs>
+ <g mask="url(#edges)">
+ <rect width="600" height="112" fill="#190e34"/>
+ <ellipse cx="300" cy="74" rx="300" ry="104" fill="url(#sky)"/>
+ <g id="stars"/>
+ <circle cx="300" cy="51" r="42" fill="url(#disc)" clip-path="url(#slits)"/>
+ <path fill="#502173" stroke="#e776e0" stroke-width=".7" d="M0 47L70 31 144 70 183 48 250 74 271 65 302 80 340 68 356 73 410 45 425 51 510 32 600 65V85H0Z"/>
+ <path fill="#231342" stroke="#ab55ee" stroke-width=".8" d="M0 45L70 51 100 39 177 66 190 64 216 72 236 69 280 81H310L365 75 399 63 420 67 468 42 526 68 600 55V89H0Z"/>
+ <g id="buildings"/>
+ <path fill="#160c2e" d="M0 80H600V114H0Z"/>
+ <path fill="none" stroke="#ae48ff" stroke-width=".8" d="M0 80H600M0 83H600M0 87H600M0 94H600M0 105H600M290 80L263 112M270 80L192 112M250 80L120 112M230 80L35 112M210 80L0 103M190 80L0 95M170 80L0 90M310 80L337 112M330 80L408 112M350 80L480 112M370 80L565 112M390 80L600 103M410 80L600 95M430 80L600 90"/>
+ <path d="M295 80L218 112H382L305 80Z" fill="#110926" stroke="#ff49ae" stroke-width="1.6"/>
+ <path d="M300 82V85M300 88V92M300 98V108" stroke="#ffacba" stroke-width="2.4"/>
+ <use href="#palm" transform="translate(121 92) scale(1.18)"/><use href="#palm" transform="translate(170 86) scale(-.8 .8)"/>
+ <use href="#palm" transform="translate(435 84) scale(.76)"/><use href="#palm" transform="translate(494 96) scale(-1.2 1.2)"/>
+ </g>
+</svg>
+</div>

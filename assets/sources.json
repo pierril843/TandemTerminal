@@ -1,0 +1,74 @@
+[
+  {
+    "id": "shinji",
+    "creator": "© khara · Evangelion 2.0",
+    "url": "https://www.evangelion.jp/2_0/chara.html",
+    "image": "https://www.evangelion.jp/2_0/img/chara/img_chara_pilots_a_01.jpg"
+  },
+  {
+    "id": "rei",
+    "creator": "© khara · Evangelion 2.0",
+    "url": "https://www.evangelion.jp/2_0/chara.html",
+    "image": "https://www.evangelion.jp/2_0/img/chara/img_chara_pilots_b_02.jpg"
+  },
+  {
+    "id": "asuka",
+    "creator": "© khara · Evangelion 2.0",
+    "url": "https://www.evangelion.jp/2_0/chara.html",
+    "image": "https://www.evangelion.jp/2_0/img/chara/img_chara_pilots_c_01.jpg"
+  },
+  {
+    "id": "nerv",
+    "creator": "© khara · NERV / Gehirn Inc.",
+    "url": "https://nerv.app/",
+    "image": "https://nerv.app/img/logo.png?rev=051320f"
+  },
+  {
+    "id": "runescape",
+    "creator": "Jagex / Old School RuneScape, via RuneLite",
+    "url": "https://github.com/runelite/runelite/blob/master/runelite-client/src/main/java/net/runelite/client/plugins/loginscreen/LoginScreenOverride.java#L30",
+    "image": "https://static.runelite.net/loginscreens/normal.jpg"
+  },
+  {
+    "creator": "Jagex · RuneScape logo",
+    "image": "https://www.runescape.com/img/rsp777/title2/rslogo3.png",
+    "id": "osrs",
+    "url": "https://oldschool.runescape.com/"
+  },
+  {
+    "id": "cyber",
+    "creator": "CD PROJEKT RED",
+    "url": "https://www.cyberpunk.net/en/cyberpunk-2077",
+    "image": "https://www.cyberpunk.net/build/images/home12/cover-1920-bd460362.jpg"
+  },
+  {
+    "id": "edgerunners",
+    "creator": "CD PROJEKT RED / Studio TRIGGER",
+    "url": "https://www.cyberpunk.net/en/edgerunners",
+    "image": "https://www.cyberpunk.net/build/images/edgerunners/top/cover-desktop@1x-76d278d6.jpg"
+  },
+  {
+    "id": "balatro",
+    "creator": "LocalThunk / Playstack",
+    "url": "https://store.steampowered.com/app/2379780/Balatro/",
+    "image": "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2379780/7a85430784e4d613cdb0547414d8cf16ffa45747/header.jpg?t=1790693638"
+  },
+  {
+    "url": "https://piapro.net/intl/en_character.html",
+    "id": "miku",
+    "image": "https://piapro.net/intl/images/ch_img_miku.png",
+    "creator": "Crypton Future Media, Inc. · Art by KEI"
+  },
+  {
+    "url": "https://lucidmotors.com/gravity",
+    "id": "lucid",
+    "image": "https://images.ctfassets.net/5ky6szwjj7ya/7CkkGKmJiqoApNIrmlyKH3/1f9fc96fffe27316fa4a4d20bb929f5d/nav-lucid-pre-owned-gravity-desktop_2x.webp",
+    "creator": "Lucid Motors"
+  },
+  {
+    "url": "https://www.blackberry.com/us/en",
+    "id": "blackberry",
+    "image": "https://assets.blackberry.com/f/286245462458556/400x400/8d9dc4fd15/blackberry-logo.webp",
+    "creator": "BlackBerry Limited"
+  }
+]

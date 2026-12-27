@@ -1,0 +1,110 @@
+function initThemes(){
+ const choices=@@FILE:themes.json@@;
+ const sources=@@FILE:sources.json@@;
+ const windowsChoice=@@PREFERENCE@@;
+ const key='tandem.syslog.theme.v1',trigger=$('theme'),list=$('choices'),save=$('saveTheme');
+ const indexOf=id=>choices.findIndex(row=>row[0]===id);
+ let selected=0,active=0,stored=-1,noticeTimer,typeTimer,typed='';
+ function loadDefault(){
+   return savedIndex(choices,windowsChoice,()=>localStorage.getItem(key));
+ }
+ function updateDefault(){
+   stored=loadDefault();
+   save.textContent=stored===selected?'★ Default':'Save default';
+   save.title=stored===selected?'Current default for this terminal':'Save as default for future chats in this browser profile';
+   for(let i=0;i<choices.length;i++)list.children[i].querySelector('.star').textContent=i===stored?'★':'';
+ }
+ function notify(message){
+   clearTimeout(noticeTimer);
+   $('notice').textContent=message;
+   noticeTimer=setTimeout(()=>$('notice').textContent='',3600);
+ }
+ function apply(i){
+   const [id,icon,name]=choices[i];
+   // Preserve the first readable line when switching between differently sized layouts.
+   const top=box.getBoundingClientRect().top;
+   const anchor=following?null:Array.prototype.find.call(box.children,el=>el.getBoundingClientRect().bottom>top);
+   const offset=anchor?anchor.getBoundingClientRect().top-top:0;
+   document.documentElement.dataset.theme=id;
+   selected=i;
+   $('themeName').textContent=name;
+   $('themeIcon').textContent=icon;
+   $('notice').textContent='';
+   for(const option of list.children)option.setAttribute('aria-selected',String(option===list.children[i]));
+   updateDefault();
+   if(following)box.scrollTop=box.scrollHeight;
+   else if(anchor)box.scrollTop+=anchor.getBoundingClientRect().top-box.getBoundingClientRect().top-offset;
+ }
+ function highlight(i){
+   active=(i+choices.length)%choices.length;
+   const option=list.children[active];
+   for(const item of list.children)item.classList.toggle('active',item===option);
+   list.setAttribute('aria-activedescendant',option.id);
+   option.scrollIntoView({block:'nearest'});
+ }
+ function close(returnFocus=true){
+   list.hidden=true;
+   trigger.setAttribute('aria-expanded','false');
+   typed='';
+   if(returnFocus)trigger.focus({preventScroll:true});
+ }
+ function open(){
+   updateDefault();list.hidden=false;
+   trigger.setAttribute('aria-expanded','true');
+   list.focus({preventScroll:true});highlight(selected);
+ }
+ choices.forEach(([id,icon,name,a,b],i)=>{
+   const item=document.createElement('div');
+   item.id='choice-'+id;item.setAttribute('role','option');item.setAttribute('aria-label',name);
+   item.innerHTML='<span aria-hidden="true"></span><span></span><span class="star"></span><i></i>';
+   item.children[0].textContent=icon;
+   item.children[1].textContent=name;
+   item.lastChild.style.background=b?'linear-gradient(135deg,'+a+' 50%,'+b+' 50%)':a;
+   item.addEventListener('click',()=>{close();apply(i)});
+   list.append(item);
+ });
+ trigger.onclick=()=>{if(list.hidden)open();else close()};
+ trigger.onkeydown=e=>{if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();open()}};
+ list.onkeydown=e=>{
+   if(e.altKey||e.ctrlKey||e.metaKey)return;
+   const k=e.key;
+   if(k==='Tab'){close();return}
+   if(k==='Escape')close();
+   else if(k==='Enter'||k===' '){close();apply(active)}
+   else if(k==='ArrowUp'||k==='ArrowDown')highlight(active+(k==='ArrowUp'?-1:1));
+   else if(k==='Home'||k==='End')highlight(k==='Home'?0:choices.length-1);
+   else if(k==='PageUp'||k==='PageDown')highlight(Math.max(0,Math.min(choices.length-1,active+(k==='PageUp'?-6:6))));
+   else if(k.length===1){
+     typed+=k.toLowerCase();clearTimeout(typeTimer);typeTimer=setTimeout(()=>typed='',650);
+     const match=choices.findIndex(c=>c[2].toLowerCase().includes(typed));
+     if(match!==-1)highlight(match);
+   }else return;
+   e.preventDefault();e.stopPropagation();
+ };
+ for(const type of ['pointerdown','focusin'])document.addEventListener(type,e=>{
+   if(!list.hidden&&!list.contains(e.target)&&!trigger.contains(e.target))close(false);
+ });
+ document.addEventListener('keydown',e=>{
+   if(!list.hidden||$('credits').open||e.altKey||e.ctrlKey||e.metaKey||e.isComposing||e.target.matches('input,select,textarea,[contenteditable]'))return;
+   if(/^[1-4]$/.test(e.key))apply(Number(e.key)-1);
+ });
+ save.onclick=()=>{
+   try{
+     localStorage.setItem(key,JSON.stringify({id:choices[selected][0],at:Date.now()}));updateDefault();
+     if(stored!==selected)throw Error();
+     notify(choices[selected][2]+' saved for future chats in this browser profile.');
+   }catch{notify('Storage unavailable. Ask Codex to set '+choices[selected][2]+' as your SYSLOG default on this PC.')}
+ };
+ window.addEventListener('storage',e=>{if(e.key===key||e.key===null)updateDefault()});
+ for(const credit of sources){
+   const row=document.createElement('div'),source=document.createElement('a'),file=document.createElement('a');
+   const theme=choices[indexOf(credit.id==='osrs'?'runescape':credit.id)];
+   source.textContent=theme[1]+' '+theme[2]; source.href=credit.url;
+   file.textContent=credit.creator+' ↗';file.href=credit.image;
+   for(const link of [source,file]){link.target='_blank';link.rel='noopener noreferrer'}
+   row.append(source,file);$('creditList').append(row);
+ }
+ $('creditsButton').onclick=()=>$('credits').showModal();
+ const requested=indexOf(new URLSearchParams(location.search).get('theme'));
+ apply(requested>=0?requested:Math.max(0,loadDefault()));
+}
