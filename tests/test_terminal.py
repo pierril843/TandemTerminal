@@ -1,0 +1,150 @@
+"""Offline CLI checks shared by the full checkout and the Matrix-only export."""
+
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / "scripts" / "terminal.py"
+SHELL = "pwsh" if os.name == "nt" else "sh"
+HAS_SHELL = shutil.which(SHELL) is not None
+PREFIX = "window.receiveVM("
+
+# Guard this negative test even if a regression bypasses host validation.
+NO_LAUNCH = """
+import runpy, sys
+def guard(event, args):
+    if event in ('subprocess.Popen', 'os.system', 'socket.connect'):
+        sys.exit('unexpected launch during input validation')
+sys.addaudithook(guard)
+sys.argv.pop(0)
+runpy.run_path(sys.argv[0], run_name='__main__')
+"""
+
+
+class TerminalTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory(prefix="tandem-test-")
+        self.addCleanup(tmp.cleanup)
+        self.work = Path(tmp.name).resolve()
+        self.session = self.work / "session with spaces"
+        self.html = self.session / "TandemTerminal.html"
+        self.log = self.session / "TandemTerminal.js"
+        self.config = self.work / "preferences"
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith("TANDEM_")}
+        self.env.update(
+            TANDEM_CONFIG_DIR=str(self.config),
+            HOME=str(self.work), USERPROFILE=str(self.work),
+            LOCALAPPDATA=str(self.work / "local"), XDG_CONFIG_HOME=str(self.work / "xdg"),
+            PYTHONUTF8="1",
+        )
+
+    def cli(self, *args, expected=0, **env):
+        guard = ["-c", NO_LAUNCH] if args[0] == "guest" else []
+        result = subprocess.run(
+            [sys.executable, "-B", *guard, CLI, *args],
+            cwd=self.work, env={**self.env, **env}, stdin=subprocess.DEVNULL,
+            capture_output=True, encoding="utf-8", timeout=30,
+        )
+        output = result.stdout + result.stderr
+        self.assertNotIn("unexpected launch during input validation", output)
+        if expected is None:
+            self.assertNotEqual(result.returncode, 0, output)
+        else:
+            self.assertEqual(result.returncode, expected, output)
+        return output.strip()
+
+    def snapshot(self, path=None):
+        raw = (path or self.log).read_text(encoding="utf-8")
+        self.assertTrue(raw.startswith(PREFIX) and raw.endswith(");\n"))
+        return json.loads(raw[len(PREFIX):-3])
+
+    @unittest.skipUnless(HAS_SHELL, f"requires {SHELL}")
+    def test_local_session(self):
+        self.cli("doctor")
+        self.cli("start", self.session, "Build check")
+        page = self.html.read_text(encoding="utf-8")
+        self.assertIn("TandemTerminal.js", page)
+        self.assertNotIn("@@FILE:", page)
+        self.assertFalse(self.snapshot()["done"])
+        self.cli("section", self.session, "Résumé </script>")
+        self.assertNotIn("</script>", self.log.read_text(encoding="utf-8"))
+        message = self.cli("local", self.session, "echo 'portable hello'")
+        self.assertIn("portable hello", message)
+        self.cli("local", self.session, "exit 7", expected=7, TANDEM_SHELL=SHELL)
+        self.cli("finish", self.session)
+        data = self.snapshot()
+        self.assertTrue(data["done"])
+        self.assertIn("Résumé </script>", [row[4] for row in data["entries"]])
+        self.assertIn("portable hello", [row[4] for row in data["entries"]])
+        self.assertTrue(any(row[3] == "err" and "7" in row[4] for row in data["entries"]))
+        for stamp, detail, *_ in data["entries"]:
+            self.assertRegex(stamp, r"^\d{2}:\d{2}:\d{2}\.\d{3}$")
+            self.assertIn(stamp, detail)
+        saved = self.log.read_bytes()
+        self.cli("section", self.session, "too late", expected=None)
+        self.cli("start", self.session, "do not overwrite", expected=None)
+        self.assertEqual(self.log.read_bytes(), saved)
+        self.assertEqual(self.html.read_text(encoding="utf-8"), page)
+
+    @unittest.skipUnless(HAS_SHELL, f"requires {SHELL}")
+    def test_redacts_commands_and_output(self):
+        self.cli("start", self.session)
+        command = "\n".join([
+            "echo 'password=sample-credential'",
+            "echo '-----BEGIN PRIVATE KEY-----'",
+            "echo 'sample-block-payload'",
+            "echo '-----END PRIVATE KEY-----'",
+            "echo 'public output'",
+        ])
+        output = self.cli("local", self.session, command)
+        entries = self.snapshot()["entries"]
+        for text in (output, json.dumps(entries)):
+            self.assertNotIn("sample-credential", text)
+            self.assertNotIn("sample-block-payload", text)
+            self.assertIn("public output", text)
+        self.assertTrue(any(row[3] == "cmd" for row in entries))
+
+    def test_invalid_guest_alias_fails_before_connecting(self):
+        self.cli("start", self.session)
+        result = self.cli("guest", self.session, "echo offline", expected=None,
+                          TANDEM_SSH_HOST="-invalid")
+        self.assertRegex(result.lower(), "host|alias")
+        self.cli("finish", self.session)
+
+    def test_config_isolation(self):
+        self.assertEqual(self.cli("theme", "get"), "matrix")
+        themes = json.loads((ROOT / "assets" / "themes.json").read_text(encoding="utf-8"))
+        choice = themes[-1][0]
+        self.cli("theme", choice)
+        self.cli("theme", "not-a-theme", expected=None)
+        self.assertEqual(self.cli("theme", "get"), choice)
+        self.assertEqual((self.config / "theme.txt").read_text(encoding="utf-8").strip(), choice)
+        self.assertEqual(self.cli("theme", "get", TANDEM_CONFIG_DIR=str(self.work / "other")),
+                         "matrix")
+
+    def test_continue_legacy_session_in_place(self):
+        self.session.mkdir()
+        page = self.session / "Ubuntu VM Live.html"
+        log = self.session / "Ubuntu VM log.js"
+        page.write_text("old offline page", encoding="utf-8")
+        first = ["12:34:56.789", "2025-01-01 12:34:56.789 +0000", "win", "mark", "old", "live"]
+        data = {"entries": [first], "done": False, "guest": "bash"}
+        log.write_text(PREFIX + json.dumps(data) + ");\n", encoding="utf-8")
+        self.cli("section", self.session, "continued")
+        self.cli("finish", self.session)
+        saved = self.snapshot(log)
+        self.assertTrue(saved["done"])
+        self.assertEqual([row[4] for row in saved["entries"][:2]], ["old", "continued"])
+        self.assertEqual(page.read_text(encoding="utf-8"), "old offline page")
+        self.assertFalse(self.html.exists() or self.log.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
