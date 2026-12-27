@@ -8,7 +8,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -148,13 +147,27 @@ def terminal_page():
     return render("terminal.html").replace("@@PREFERENCE@@", json.dumps(saved_theme()))
 
 
+def executable(name):
+    # Use explicit PATH entries. Older Windows Python versions can otherwise
+    # prefer a same-named executable in the project being inspected.
+    filename = name + ".exe" if os.name == "nt" else name
+    for directory in os.get_exec_path():
+        directory = directory.strip('"') if os.name == "nt" else directory
+        if not os.path.isabs(directory):
+            continue
+        candidate = Path(directory) / filename
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
 def local_shell():
     requested = os.environ.get("TANDEM_SHELL") or settings().get("shell")
     choices = [requested] if requested else (["pwsh", "powershell"] if os.name == "nt" else ["sh"])
     for name in choices:
         if name not in ("pwsh", "powershell", "bash", "sh"):
             raise ValueError("TANDEM_SHELL must be pwsh, powershell, bash or sh")
-        path = shutil.which(name)
+        path = executable(name)
         if path:
             return name, path
     raise ValueError("Local shell unavailable. Install " + " or ".join(choices) + " or set TANDEM_SHELL.")
@@ -177,7 +190,7 @@ def doctor():
     print("Offline viewer ready · themes:", len(theme_ids()))
     if not ssh_host():
         print("SSH optional · no host configured")
-    elif not shutil.which("ssh"):
+    elif not executable("ssh"):
         raise ValueError("An SSH host is configured but OpenSSH is missing")
     else:
         print("SSH configured · connection not tested")
@@ -188,7 +201,7 @@ def command_for(op, command):
         host = ssh_host()
         if not host:
             raise ValueError("Set TANDEM_SSH_HOST to a trusted SSH host alias before using guest.")
-        ssh = shutil.which("ssh")
+        ssh = executable("ssh")
         if not ssh:
             raise ValueError("Install OpenSSH to use guest")
         args = [ssh, "-T", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=yes",
@@ -326,7 +339,7 @@ def session_action(op, folder, text):
             raise ValueError("Start a new session first. Keep the HTML and JS files together.")
     with writer_lock(folder):
         if op == "start":
-            data = dict(entries=[], guest="bash", done=False)
+            data = dict(entries=[], guest="Remote", done=False)
             atomic_write(html, page)
         else:
             data = load_session(snapshot)

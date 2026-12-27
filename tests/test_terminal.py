@@ -1,6 +1,7 @@
 """Offline CLI checks shared by the full checkout and the Matrix-only export."""
 
 import json
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -8,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +19,9 @@ if os.name == "nt":
     SHELL = "pwsh" if shutil.which("pwsh") else "powershell"
 HAS_SHELL = shutil.which(SHELL) is not None
 PREFIX = "window.receiveVM("
+SPEC = importlib.util.spec_from_file_location("tandem_writer", CLI)
+writer = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(writer)
 
 # Guard this negative test even if a regression bypasses host validation.
 NO_LAUNCH = """
@@ -120,9 +125,36 @@ class TerminalTests(unittest.TestCase):
 
     def test_invalid_guest_alias_fails_before_connecting(self):
         self.cli("start", self.session)
+        before = self.log.read_bytes()
+        self.cli("guest", self.session, "echo offline", expected=None, TANDEM_SSH_HOST="")
         result = self.cli("guest", self.session, "echo offline", expected=None,
                           TANDEM_SSH_HOST="-invalid")
         self.assertRegex(result.lower(), "host|alias")
+        self.assertEqual(self.log.read_bytes(), before)
+        self.cli("finish", self.session)
+
+    def test_guest_protocol_without_network(self):
+        self.session.mkdir()
+        with patch.dict(os.environ, TANDEM_SSH_HOST="lab-box"), patch.object(
+            writer, "executable", return_value="ssh"
+        ):
+            argv, payload = writer.command_for("guest", "echo hello\r\nexit 0")
+        self.assertEqual(argv[-2:], ["lab-box", "bash -s"])
+        self.assertIn("StrictHostKeyChecking=yes", argv)
+        self.assertIn("BatchMode=yes", argv)
+        self.assertTrue(payload.endswith(b"echo hello\nexit 0\n"))
+        sample = [b"__VM_ADDRESS__192.0.2.1 4042 192.0.2.2 22\n", b"hello\n"]
+        session = writer.Session(self.log, {"entries": []})
+        self.assertEqual(list(session.output(sample, True)), ["hello"])
+        self.assertEqual(self.snapshot()["guest"], "bash@192.0.2.2")
+
+    def test_only_one_writer(self):
+        self.cli("start", self.session)
+        before = self.log.read_bytes()
+        with writer.writer_lock(self.session):
+            result = self.cli("section", self.session, "blocked", expected=None)
+            self.assertIn("active", result)
+        self.assertEqual(self.log.read_bytes(), before)
         self.cli("finish", self.session)
 
     @unittest.skipUnless(shutil.which("pwsh"), "optional PowerShell 7 wrapper")
