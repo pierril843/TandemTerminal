@@ -45,10 +45,15 @@ class TerminalTests(unittest.TestCase):
             PYTHONUTF8="1",
         )
 
-    def cli(self, *args, expected=0, **env):
-        guard = ["-c", NO_LAUNCH] if args[0] == "guest" else []
+    def cli(self, *args, expected=0, wrapper=False, **env):
+        if wrapper:
+            env["TANDEM_PYTHON"] = sys.executable
+            launch = ["pwsh", "-NoProfile", "-NonInteractive", "-File", CLI.with_suffix(".ps1")]
+        else:
+            guard = ["-c", NO_LAUNCH] if args[0] == "guest" else []
+            launch = [sys.executable, "-B", *guard, CLI]
         result = subprocess.run(
-            [sys.executable, "-B", *guard, CLI, *args],
+            [*launch, *args],
             cwd=self.work, env={**self.env, **env}, stdin=subprocess.DEVNULL,
             capture_output=True, encoding="utf-8", timeout=30,
         )
@@ -117,6 +122,17 @@ class TerminalTests(unittest.TestCase):
                           TANDEM_SSH_HOST="-invalid")
         self.assertRegex(result.lower(), "host|alias")
         self.cli("finish", self.session)
+
+    @unittest.skipUnless(shutil.which("pwsh"), "optional PowerShell 7 wrapper")
+    def test_wrapper_and_python_share_a_session(self):
+        self.cli("start", self.session.name, "From PowerShell", wrapper=True)
+        self.cli("section", self.session, "From Python")
+        self.cli("local", self.session.name, "exit 8", wrapper=True, expected=8)
+        self.cli("finish", self.session)
+        data = self.snapshot()
+        self.assertTrue(data["done"])
+        self.assertEqual([row[4] for row in data["entries"][:2]],
+                         ["From PowerShell", "From Python"])
 
     def test_config_isolation(self):
         self.assertEqual(self.cli("theme", "get"), "matrix")
