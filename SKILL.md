@@ -5,6 +5,8 @@ description: Record selected Windows and optional remote Bash commands in an off
 
 # Ubuntu VM terminal
 
+Use the launcher in this checkout. Configure TANDEM_SSH_HOST with a trusted alias before using guest.
+
 Use the PowerShell helper below to start a separate log for each chat. Prefer a new subfolder of the chat's outputs, outside project repositories. Send a clickable link to the generated HTML early. Keep its companion JS file beside it. All commands routed through the helper appear in the page with separate headers, the observed guest IP and millisecond Windows receipt times. It does not monitor unrelated terminals.
 
 ```powershell
