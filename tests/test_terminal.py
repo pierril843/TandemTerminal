@@ -1,4 +1,4 @@
-"""Offline CLI checks shared by the full checkout and the Matrix-only export."""
+"""Offline checks for the TandemTerminal launcher and session files."""
 
 import json
 import importlib.util
@@ -83,6 +83,10 @@ class TerminalTests(unittest.TestCase):
         self.cli("start", self.session, "Build check")
         page = self.html.read_text(encoding="utf-8")
         self.assertIn("TandemTerminal.js", page)
+        self.assertIn("Content-Security-Policy", page)
+        self.assertIn('id="theme"', page)
+        self.assertIn('id="copy"', page)
+        self.assertIn('id="machine"', page)
         self.assertNotIn("@@FILE:", page)
         self.assertFalse(self.snapshot()["done"])
         self.cli("section", self.session, "Résumé </script>")

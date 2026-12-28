@@ -10,15 +10,13 @@ Each command runs in a fresh shell, so changing folders in one command won't aff
 
 - **See what your assistant ran.** Each command stays with its output. If a chat gives you only a summary, you can reopen the log offline and search for the details.
 - **Follow a task across machines.** Watch a build on your computer and a test on a remote machine in one timeline. Timestamps and machine labels show what ran where. Filter for warnings and errors to find what went wrong.
-- **Expandable theme framework.** Build on any of the 29 themes in the full version or create your own. Change the colors, fonts, layout and artwork without changing how commands run or how the log is saved.
+- **Expandable theme framework.** Build on any of the 29 included themes or create your own. Change the colors, fonts, layout and artwork without changing how commands run or how the log is saved.
 
 ## When to use it
 
 Suppose your assistant builds a website on your computer, then tests it on a server. The build succeeds, but a logo is missing. Open **All** to follow both machines, **Commands** to check what the assistant ran, or **Alerts** to find the missing file.
 
-<!-- theme-pack:start -->
 ![Sample session in Matrix. The local build succeeds in blue, then the remote check reports a missing logo in green.](docs/screenshots/timeline.png)
-<!-- theme-pack:end -->
 
 ## Try it in a minute
 
@@ -57,8 +55,7 @@ For ongoing use, see [the setup guide](docs/SETUP.md) for a reusable workspace r
 | ![Copy](docs/screenshots/copy.png) | Copy all matching lines with their timestamps. Filter first to copy just the errors. |
 | ![Follow](docs/screenshots/follow.png) | Stay at the newest output. Scroll up to pause, then select **Follow** to catch up. |
 
-<!-- theme-pack:start -->
-| Full version | What it does |
+| Theme control | What it does |
 | --- | --- |
 | ![Theme](docs/screenshots/theme.png) | Open the theme list. Choose a design to change the look of the current session. |
 | ![Save default](docs/screenshots/save-default.png) | Remember the theme for future sessions in this browser profile. |
@@ -72,14 +69,13 @@ Compare the same build and test in three themes. Select a screenshot to see it a
 | Matrix | Desktop ’95 | NERV · MAGI |
 | :---: | :---: | :---: |
 | [![Matrix with green and blue text on a black terminal](docs/screenshots/matrix.png)](docs/screenshots/matrix.png) | [![Desktop ’95 with a silver toolbar and teal window frame](docs/screenshots/desktop-95.png)](docs/screenshots/desktop-95.png) | [![NERV with a red MAGI header and amber controls](docs/screenshots/nerv.png)](docs/screenshots/nerv.png) |
-<!-- theme-pack:end -->
 
-## What is included
+Run `python scripts/terminal.py theme list` to see all available themes.
 
-- **Core** ships the Matrix viewer with search, source and alert filters, timestamps, copy and follow controls.
-- **Full checkout** adds the theme picker, saved preferences, offline artwork and credits. Run `python scripts/terminal.py theme list` to see what your copy contains.
+## Local and remote commands
+
 - **Local commands** use PowerShell on Windows or `sh` on Unix by default. The optional PowerShell wrapper is `scripts/terminal.ps1`.
-- **Guest commands** require an explicitly configured, trusted SSH alias and Bash on the remote system. Local work requires no guest.
+- **Remote commands** require a trusted SSH alias and Bash on the remote machine. You can skip SSH entirely for local work.
 
 ## Local privacy and sharing
 
@@ -89,4 +85,4 @@ Session files contain readable text and may include a remote address. Automatic 
 
 ## Check a change
 
-Run `python -B -m unittest discover -s tests -v` from the root. Tests use disposable folders. The full checkout also has `node tests/themes.cjs` and an optional `--browser` mode. See [testing](docs/SETUP.md#testing) for prerequisites.
+Run `python -B -m unittest discover -s tests -v` from the root. Tests use disposable folders. Run `node tests/themes.cjs` to check the themes or add `--browser` to test the viewer in a browser. See [testing](docs/SETUP.md#testing) for prerequisites.

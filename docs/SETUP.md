@@ -81,7 +81,7 @@ For a private installation you can create `scripts/terminal.local.json`, ignored
 
 **Remote use is opt-in.** Configure a working SSH alias and verify the host key independently first. The remote must have Bash, with authentication available non-interactively. Set the alias in the terminal that will run the launcher, then use `guest` in a live session. For example, in PowerShell use `$env:TANDEM_SSH_HOST = 'my-lab'` and `& $t guest $log 'uname -s'` before finishing. On Unix use `TANDEM_SSH_HOST=my-lab python3 "$t" guest "$log" 'uname -s'`. The folder must be the same as the one used for start. The launcher keeps strict host key checks and does not prompt for passwords. The guest address can appear in the viewer.
 
-**Preferences and old sessions.** Matrix is the fallback. In the full edition the browser can also save a default. Browser profiles may isolate local files. The more recent valid browser or launcher preference wins. Use `?theme=ID` on a full viewer URL for one preview. Older sessions retain their embedded viewer. A previous Windows preference can still be read. New sessions always use the TandemTerminal filenames.
+**Preferences and old sessions.** Matrix is the fallback. Use **Save default** in the viewer to remember a theme in your browser profile. Browser profiles may isolate local files. The more recent valid browser or launcher preference wins. Append `?theme=ID` to the viewer URL for one preview. Older sessions retain their embedded viewer. A previous Windows preference can still be read. New sessions always use the TandemTerminal filenames.
 
 ## Troubleshooting
 
@@ -93,4 +93,4 @@ For a private installation you can create `scripts/terminal.local.json`, ignored
 
 ## Testing
 
-Use `python -B -m unittest discover -s tests -v` for offline tests. The PowerShell wrapper test needs PowerShell 7. Some checks skip when the corresponding shell is absent. For the optional full theme suite, use Node.js 20+ and `node tests/themes.cjs`. Set `TANDEM_PYTHON` if necessary. For `node tests/themes.cjs --browser`, provide the Playwright module and its Chromium browser or Microsoft Edge on Windows. These developer tools are independent of normal installation.
+Use `python -B -m unittest discover -s tests -v` for offline tests. The PowerShell wrapper test needs PowerShell 7. Some checks skip when the corresponding shell is absent. For the optional theme tests, use Node.js 20+ and `node tests/themes.cjs`. Set `TANDEM_PYTHON` if necessary. For `node tests/themes.cjs --browser`, provide the Playwright module and its Chromium browser or Microsoft Edge on Windows. These developer tools are independent of normal installation.
