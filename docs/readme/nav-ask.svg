@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="151" height="34" viewBox="0 0 151 34">
+  <title>Assistant setup</title>
+  <!-- Lucide bot, see lucide-license.txt -->
+  <rect x=".5" y=".5" width="150" height="33" rx="9" fill="#17283e" stroke="#324963"/>
+  <g transform="translate(12 8) scale(.75)" color="#7ce2bf" stroke="#7ce2bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M12 8V4H8" />
+    <rect width="16" height="12" x="4" y="8" rx="2" />
+    <path d="M2 14h2" />
+    <path d="M20 14h2" />
+    <path d="M15 13v2" />
+    <path d="M9 13v2" />
+  </g>
+  <text x="37" y="22" font-family="'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="14" font-weight="600" fill="#f4f8ff">Assistant setup</text>
+</svg>
