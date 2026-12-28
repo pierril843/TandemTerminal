@@ -46,14 +46,6 @@ For ongoing use, see [the setup guide](docs/SETUP.md) for a reusable workspace r
 
 ## Viewer controls
 
-<!-- theme-pack:start -->
-The same sample session in two more themes. Select either screenshot to see it at full size.
-
-| Review the commands · Midnight Drive | Find the error · Desktop ’95 |
-| --- | --- |
-| [![Commands shows the five steps that built, copied and tested the site.](docs/screenshots/review.png)](docs/screenshots/review.png) | [![Alerts isolates the broken image warning, missing logo and exit status.](docs/screenshots/diagnose.png)](docs/screenshots/diagnose.png) |
-<!-- theme-pack:end -->
-
 | Control | What it does |
 | --- | --- |
 | ![All](docs/screenshots/all.png) | Show commands, output and section headings that match the current filters. |
@@ -72,6 +64,14 @@ The same sample session in two more themes. Select either screenshot to see it a
 | ![Save default](docs/screenshots/save-default.png) | Remember the theme for future sessions in this browser profile. |
 | ![Artwork credits](docs/screenshots/credits.png) | View artwork credits and links to the original sources. |
 | ![Close](docs/screenshots/close.png) | Close the credits and return to the log. |
+
+## Theme examples
+
+Compare the same build and test in three themes. Select a screenshot to see it at full size.
+
+| Matrix | Desktop ’95 | NERV · MAGI |
+| :---: | :---: | :---: |
+| [![Matrix with green and blue text on a black terminal](docs/screenshots/matrix.png)](docs/screenshots/matrix.png) | [![Desktop ’95 with a silver toolbar and teal window frame](docs/screenshots/desktop-95.png)](docs/screenshots/desktop-95.png) | [![NERV with a red MAGI header and amber controls](docs/screenshots/nerv.png)](docs/screenshots/nerv.png) |
 <!-- theme-pack:end -->
 
 ## What is included
