@@ -61,6 +61,8 @@ Give each workflow a distinct session title and a separate folder. Start the vie
 
 Open **Workflows** to search by title. Select a result or press Enter for the first match. The list groups starred, open and saved sessions. An open workflow may show **Idle** when it hasn't produced recent output. Switching clears the filters and follows the selected log. It never redirects commands, reopens a finished log for writing or reads chat transcripts.
 
+The viewer gets a new local address each time it starts. Browser theme preferences can be tied to that address. Use `python scripts/terminal.py theme ID` to keep a theme across restarts. Stars and the history window are saved in your local configuration and work across restarts automatically.
+
 New sessions appear automatically. To include an older session, run `python scripts/terminal.py add FOLDER` with the path to its trusted log folder. No folders are scanned. Keep the original files together. Adding a folder records its location and reads the snapshot as data without executing its JavaScript.
 
 The launcher stores titles, folder paths, timestamps, completion state and stars in `workflows.sqlite3` in your local configuration directory. The same profile works across browsers. Switching to a different configuration directory creates a separate history. Use `TANDEM_HISTORY=off` to exclude new sessions. This setting does not remove existing entries.

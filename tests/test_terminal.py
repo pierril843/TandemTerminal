@@ -221,6 +221,10 @@ class TerminalTests(unittest.TestCase):
         first = ["12:34:56.789", "2025-01-01 12:34:56.789 +0000", "win", "mark", "old", "live"]
         data = {"entries": [first], "done": False, "guest": "bash"}
         log.write_text(PREFIX + json.dumps(data) + ");\n", encoding="utf-8")
+        original = log.read_bytes()
+        self.cli("add", self.session)
+        self.assertEqual(log.read_bytes(), original)
+        self.assertEqual(writer.read_workflow(self.session)["entries"], [first])
         self.cli("section", self.session, "continued")
         self.cli("finish", self.session)
         saved = self.snapshot(log)

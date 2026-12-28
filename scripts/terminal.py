@@ -268,7 +268,13 @@ def read_workflow(folder):
     if not html.is_file() or not snapshot.is_file() or snapshot.is_symlink():
         raise ValueError("Expected a local session folder with its original log")
     data = read_session(snapshot)
-    if not isinstance(data.get("changed"), int) or not isinstance(data.get("key"), str):
+    # Older offline snapshots can lack a polling key and timestamp.
+    info = snapshot.stat()
+    data.setdefault("changed", info.st_mtime_ns // 1_000_000)
+    data.setdefault("now", data["changed"])
+    data.setdefault("key", f"{info.st_mtime_ns}-{info.st_size}")
+    if (type(data["changed"]) is not int or not 0 <= data["changed"] < 8_640_000_000_000_000
+            or not isinstance(data["key"], str) or not data["key"]):
         raise ValueError("Invalid workflow snapshot")
     return data
 

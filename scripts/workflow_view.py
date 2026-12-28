@@ -81,7 +81,11 @@ def create_server(root: Path, page: str, read_snapshot: Callable[[Path], dict]):
                 if path.startswith("session/"):
                     session_id = path.removeprefix("session/")
                     if SESSION_ID.fullmatch(session_id):
-                        data = read_snapshot(store.get_folder(root, session_id))
+                        folder = store.get_folder(root, session_id)
+                        data = read_snapshot(folder)
+                        if data["done"]:
+                            # A different launcher profile may have finalized this session.
+                            store.update(root, folder, data)
                         if parse_qs(query, max_num_fields=8).get("key") == [data.get("key")]:
                             return self.reply(204)
                         return self.reply(200, data)

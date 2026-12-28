@@ -76,6 +76,12 @@ class WorkflowViewTests(unittest.TestCase):
         self.reader.side_effect = FileNotFoundError(str(self.folder))
         self.request(resource, 404)
 
+    def test_viewing_a_session_finalized_elsewhere_updates_the_catalog(self):
+        self.snapshot["done"] = True
+        self.assertFalse(self.request("catalog")["sessions"][0]["done"])
+        self.assertTrue(self.request("session/" + self.session)["done"])
+        self.assertTrue(self.request("catalog")["sessions"][0]["done"])
+
     def test_only_registered_ids_are_readable(self):
         for path in ("/", "/catalog", "session/../data", "session/" + "0" * 32,
                      "session/%2Ftmp", "session/" + self.session + "/data"):
