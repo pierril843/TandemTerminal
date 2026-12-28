@@ -119,6 +119,12 @@ try {
     if(check.error)throw check.error;
     assert.equal(check.status,0,check.stderr);
     console.log(check.stdout.trim());
+    const workflows=spawnSync(process.execPath,[path.join(__dirname,'workflows.cjs'),scratch,python,...prefix],{
+      encoding:'utf8',timeout:90000
+    });
+    if(workflows.error)throw workflows.error;
+    assert.equal(workflows.status,0,workflows.stderr);
+    console.log(workflows.stdout.trim());
   }
   run(true,'local',log,'echo TandemDisplayCheck');
   run(true,'section',log,'Timestamps');
