@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="104" height="34" viewBox="0 0 104 34">
+  <title>Controls</title>
+  <!-- Lucide keyboard, see lucide-license.txt -->
+  <rect x=".5" y=".5" width="103" height="33" rx="9" fill="#17283e" stroke="#324963"/>
+  <g transform="translate(12 8) scale(.75)" color="#87c4ff" stroke="#87c4ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M10 8h.01" />
+    <path d="M12 12h.01" />
+    <path d="M14 8h.01" />
+    <path d="M16 12h.01" />
+    <path d="M18 8h.01" />
+    <path d="M6 8h.01" />
+    <path d="M7 16h10" />
+    <path d="M8 12h.01" />
+    <rect width="20" height="16" x="2" y="4" rx="2" />
+  </g>
+  <text x="37" y="22" font-family="'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="14" font-weight="600" fill="#f4f8ff">Controls</text>
+</svg>

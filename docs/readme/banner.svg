@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="158" viewBox="0 0 1000 158" role="img" aria-labelledby="title desc">
+  <title id="title">TandemTerminal</title>
+  <desc id="desc">Blue and green traces connect a computer and an SSH server to a shared terminal.</desc>
+  <!-- Lucide monitor, terminal and server glyphs. See lucide-license.txt. -->
+  <defs>
+    <linearGradient id="surface" x2="1" y2="0">
+      <stop stop-color="#102844"/>
+      <stop offset=".38" stop-color="#101a2b"/>
+      <stop offset=".64" stop-color="#0e1a29"/>
+      <stop offset="1" stop-color="#0d302f"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#254268"/>
+      <stop offset="1" stop-color="#15243c"/>
+    </linearGradient>
+    <linearGradient id="rim" x2="1" y2="1">
+      <stop stop-color="#93ceff"/>
+      <stop offset="1" stop-color="#408ce2"/>
+    </linearGradient>
+    <linearGradient id="type">
+      <stop stop-color="#90caff"/>
+      <stop offset="1" stop-color="#70ecc3"/>
+    </linearGradient>
+    <pattern id="grid" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1" fill="#abcfea" opacity=".15"/>
+    </pattern>
+  </defs>
+
+  <rect width="1000" height="158" rx="19" fill="url(#surface)"/>
+  <path fill="url(#grid)" d="M16 12h226v134H16zM758 12h226v134H758z"/>
+  <g stroke-linejoin="round" fill="none" stroke-linecap="round">
+    <g stroke="#65b3ff">
+      <path d="M108 65h30l13-13h33l18 18h29M117 80h38l20 20h52" opacity=".32"/>
+      <path d="M108 73h46l11-11 10 11h65" stroke-width="2.5"/>
+      <circle cx="232" cy="73" r="5" fill="#12263c" stroke-width="2"/>
+      <circle cx="134" cy="73" r="3" fill="#81bfff"/>
+      <circle cx="209" cy="100" r="2" fill="#81bfff"/>
+    </g>
+    <g stroke="#5ce0b0">
+      <path d="M892 65h-30l-13-13h-33l-18 18h-29M883 80h-38l-20 20h-52" opacity=".32"/>
+      <path d="M892 73h-46l-11-11-10 11h-65" stroke-width="2.5"/>
+      <circle cx="768" cy="73" r="5" fill="#12263c" stroke-width="2"/>
+      <circle cx="866" cy="73" r="3" fill="#64dbb6"/>
+      <circle cx="791" cy="100" r="2" fill="#64dbb6"/>
+    </g>
+    <g transform="translate(48 46) scale(1.6)" stroke="#84c4ff" stroke-width="1.7">
+      <rect width="20" height="14" x="2" y="3" rx="2" />
+      <line x1="8" x2="16" y1="21" y2="21" />
+      <line x1="12" x2="12" y1="17" y2="21" />
+    </g>
+    <g transform="translate(914 46) scale(1.6)" stroke="#73eac0" stroke-width="1.7">
+      <rect width="20" height="8" x="2" y="2" rx="2" ry="2" />
+      <rect width="20" height="8" x="2" y="14" rx="2" ry="2" />
+      <line x1="6" x2="6.01" y1="6" y2="6" />
+      <line x1="6" x2="6.01" y1="18" y2="18" />
+    </g>
+  </g>
+  <g font-family="Consolas,monospace" font-size="13" font-weight="bold" letter-spacing="2" text-anchor="middle">
+    <text x="68" y="109" fill="#97ceff">LOCAL</text>
+    <text x="934" y="109" fill="#88e7c9">SSH</text>
+  </g>
+
+  <g transform="translate(261 40)">
+    <rect x="19" width="64" height="60" rx="14" fill="#11423e" stroke="#61dbb0" stroke-width="3"/>
+    <rect x="1" y="15" width="66" height="61" rx="14" fill="url(#glass)" stroke="url(#rim)" stroke-width="3"/>
+    <g transform="translate(11 22) scale(1.93)" stroke="#f4f9ff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <path d="M12 19h8" />
+      <path d="m4 17 6-6-6-6" />
+    </g>
+  </g>
+  <text x="365" y="97" textLength="372" lengthAdjust="spacingAndGlyphs" font-family="'Segoe UI', 'Liberation Sans', Arial, sans-serif" font-size="51" font-weight="700" letter-spacing="-1.8" fill="#f4f8ff">Tandem<tspan fill="url(#type)">Terminal</tspan></text>
+</svg>
