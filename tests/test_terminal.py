@@ -5,6 +5,7 @@ import importlib.util
 import os
 from pathlib import Path
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -183,6 +184,34 @@ class TerminalTests(unittest.TestCase):
         self.assertEqual((self.config / "theme.txt").read_text(encoding="utf-8").strip(), choice)
         self.assertEqual(self.cli("theme", "get", TANDEM_CONFIG_DIR=str(self.work / "other")),
                          "gnome")
+
+    def test_workflow_index_is_private_and_readding_is_read_only(self):
+        self.cli("start", self.session, "Build website")
+        second = self.work / "another session"
+        self.cli("start", second, "Private task", TANDEM_HISTORY="off")
+        self.cli("finish", self.session)
+        page = self.html.read_bytes()
+        log = self.log.read_bytes()
+        self.assertNotIn(b"Private task", page + log)
+        self.assertNotIn(b"wfSwitch", page)
+        self.assertIn(b"connect-src 'none'", page)
+        self.assertNotIn(b"@@FILE:", page)
+        db = sqlite3.connect(self.config / "workflows.sqlite3")
+        self.addCleanup(db.close)
+        query = "SELECT title,done FROM sessions ORDER BY title"
+        self.assertEqual(db.execute(query).fetchall(), [("Build website", 1)])
+        self.cli("add", self.session)
+        self.cli("add", second)
+        self.assertEqual(db.execute(query).fetchall(), [("Build website", 1), ("Private task", 0)])
+        self.assertEqual((self.html.read_bytes(), self.log.read_bytes()), (page, log))
+        self.assertEqual(writer.read_workflow(self.session), self.snapshot())
+        self.cli("add", self.work, expected=None)
+
+    def test_unavailable_history_does_not_break_normal_logs(self):
+        self.config.write_text("not a folder", encoding="utf-8")
+        self.cli("start", self.session, "Test")
+        self.cli("finish", self.session)
+        self.assertTrue(self.snapshot()["done"])
 
     def test_continue_legacy_session_in_place(self):
         self.session.mkdir()

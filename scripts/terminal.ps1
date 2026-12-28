@@ -2,7 +2,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory,Position=0)]
-    [ValidateSet('start','section','guest','local','finish','theme','doctor','help')]
+    [ValidateSet('start','section','guest','local','finish','theme','doctor','help','workflows','add')]
     [string]$Action,
     [Parameter(Position=1)][Alias('ThemeId')][string]$Folder,
     [Parameter(Position=2)][AllowEmptyString()][string]$Text
@@ -28,7 +28,7 @@ foreach ($candidate in $candidates) {
 }
 if (!$chosen) { throw 'TandemTerminal requires Python 3.10+. Set TANDEM_PYTHON to the Python executable or run scripts/terminal.py directly.' }
 $arguments = @('-B', (Join-Path $PSScriptRoot 'terminal.py'), $Action.ToLowerInvariant())
-if ($Action -notin @('doctor','help')) {
+if ($Action -notin @('doctor','help','workflows')) {
     if (!$Folder) { throw 'Supply a session folder or theme ID.' }
     if ($Action -ne 'theme') {
         $Folder = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Folder)

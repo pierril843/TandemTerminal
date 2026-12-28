@@ -69,4 +69,10 @@ document.addEventListener('copy',e=>{
 });
 $('copy').onclick=async()=>{const txt=shown.map(x=>entryText(x.ts,x.s)).join('\n');try{await navigator.clipboard.writeText(txt);$('copy').textContent='Copied'}catch{const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();$('copy').textContent='Copied'}setTimeout(()=>$('copy').textContent='Copy',1600)};
 document.addEventListener('keydown',e=>{if(e.defaultPrevented||document.querySelector('dialog[open]'))return;if(e.key==='/'&&document.activeElement!==$('q')){e.preventDefault();$('q').focus()}else if(e.key==='Escape'&&document.activeElement===$('q')){$('q').value='';$('q').blur();render(true)}});
-initThemes();refresh();const refreshTimer=setInterval(()=>{if(latest?.done)clearInterval(refreshTimer);else refresh()},3000);
+initThemes();
+if(typeof initWorkflows==='function'){
+ initWorkflows();
+}else{
+ refresh();
+ const refreshTimer=setInterval(()=>{if(latest?.done)clearInterval(refreshTimer);else refresh()},3000);
+}

@@ -28,6 +28,8 @@ HELP = """TandemTerminal | Python 3.10+
   terminal.py guest FOLDER command           Run Bash via TANDEM_SSH_HOST
   terminal.py finish FOLDER [message]        Finalize a session
   terminal.py theme get|list|ID              Read, list or save themes
+  terminal.py workflows                     View workflows on this computer
+  terminal.py add FOLDER                    List a trusted existing session
 Pass each command as one quoted argument. See docs/SETUP.md for configuration.
 Only run trusted commands. Keep secrets and private output out of session logs."""
 
@@ -127,10 +129,12 @@ def theme_action(theme):
         raise ValueError("Choose a theme ID: " + ", ".join(theme_ids()))
 
 
-def terminal_page():
+def terminal_page(*, workflows=False):
     def include(match):
         kind, name = match.groups()
         if kind == "FILE":
+            if name.startswith("workflows.") and not workflows:
+                return ""
             return render(name)
         if kind == "FONT":
             resource, mime = ASSETS / "fonts" / (name + ".woff2"), "font/woff2"
@@ -144,7 +148,10 @@ def terminal_page():
         template = (ASSETS / name).read_text(encoding="utf-8")
         return re.sub(r"@@(FILE|IMAGE|FONT):([a-z0-9-]+(?:\.[a-z]+)?)@@", include, template)
 
-    return render("terminal.html").replace("@@PREFERENCE@@", json.dumps(saved_theme()))
+    page = render("terminal.html").replace("@@PREFERENCE@@", json.dumps(saved_theme()))
+    if workflows:
+        page = page.replace("connect-src 'none'", "connect-src 'self'", 1)
+    return page
 
 
 def executable(name):
@@ -238,18 +245,39 @@ def now():
     return time.time_ns() // 1_000_000
 
 
-def load_session(snapshot):
+def read_session(snapshot):
     raw = snapshot.read_text(encoding="utf-8")
     if not raw.startswith(PREFIX) or not raw.endswith(");\n"):
         raise ValueError("Unexpected terminal data format")
     data = json.loads(raw[len(PREFIX):-3])
-    if not isinstance(data, dict) or not isinstance(data.get("entries"), list) or "done" not in data:
+    if not isinstance(data, dict) or not isinstance(data.get("entries"), list) or not isinstance(data.get("done"), bool):
         raise ValueError("Invalid session snapshot")
+    for row in data["entries"]:
+        if not isinstance(row, list) or len(row) != 6 or not all(isinstance(v, str) for v in row):
+            raise ValueError("Invalid session entry")
+    return data
+
+
+def read_workflow(folder):
+    # Only read a recognized data file. A saved page and its scripts never run.
+    if folder.resolve(strict=True) != folder:
+        raise ValueError("The workflow folder has moved")
+    html, snapshot = folder / PAGE, folder / SNAPSHOT
+    if not html.exists():
+        html, snapshot = folder / OLD_PAGE, folder / OLD_SNAPSHOT
+    if not html.is_file() or not snapshot.is_file() or snapshot.is_symlink():
+        raise ValueError("Expected a local session folder with its original log")
+    data = read_session(snapshot)
+    if not isinstance(data.get("changed"), int) or not isinstance(data.get("key"), str):
+        raise ValueError("Invalid workflow snapshot")
+    return data
+
+
+def load_session(snapshot):
+    data = read_session(snapshot)
     if data["done"]:
         raise ValueError("Saved session. Use a new folder.")
     for row in data["entries"]:
-        if not isinstance(row, list) or len(row) != 6:
-            raise ValueError("Invalid session entry")
         row[5] = "early"
     return data
 
@@ -355,6 +383,14 @@ def session_action(op, folder, text):
         finally:
             if session.data["entries"] and session.data["entries"][-1][5] == "live":
                 session.flush()
+                if os.getenv("TANDEM_HISTORY", "").lower() != "off":
+                    try:
+                        import workflow_store
+                        record = workflow_store.register if op == "start" else workflow_store.update
+                        record(config_dir(), folder, data)
+                    except (ImportError, OSError, ValueError):
+                        # A private history failure must never change the command's exit code.
+                        print("Workflow history unavailable. The session was saved locally.", file=sys.stderr)
     if op in ("start", "finish"):
         print(html)
     return 0
@@ -369,6 +405,16 @@ def main(argv):
         return 0
     if len(argv) == 2 and argv[0] == "theme":
         theme_action(argv[1].lower())
+        return 0
+    if argv == ["workflows"]:
+        import workflow_view
+        workflow_view.serve(config_dir(), terminal_page(workflows=True), read_workflow)
+        return 0
+    if len(argv) == 2 and argv[0] == "add":
+        import workflow_store
+        folder = Path(argv[1]).expanduser().resolve(strict=True)
+        workflow_store.register(config_dir(), folder, read_workflow(folder))
+        print("Session added to local workflow history.")
         return 0
     if len(argv) not in (2, 3) or argv[0] not in ("start", "finish", "section", "local", "guest"):
         raise ValueError(HELP)

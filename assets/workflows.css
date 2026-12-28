@@ -1,0 +1,67 @@
+/* This strip belongs only to the local multi-session viewer. */
+html[data-theme] body:has(#workflows) {
+ display:flex; flex-direction:column; height:100vh; height:100dvh; min-height:540px;
+}
+html[data-theme] body:has(#workflows) main { width:100%; height:auto; flex:1; margin-block:0 }
+#workflows,#wfPicker {
+ --wf-accent:var(--hot); --wf-line:color-mix(in srgb,var(--fg) 15%,transparent);
+ font:14px/1.4 "Adwaita Sans",Cantarell,"Segoe UI",system-ui,sans-serif;
+ letter-spacing:normal; text-transform:none; text-shadow:none; color:var(--fg);
+ background:var(--paper); border:1px solid var(--wf-line); border-radius:12px;
+}
+#workflows {
+ position:relative; z-index:4; flex:none; width:100%; max-width:1600px;
+ margin:0 auto 7px; padding:7px 12px; gap:12px;
+ display:flex; justify-content:space-between; align-items:center;
+}
+#workflows .wf-actions,#workflows label,#workflows button,#wfPicker .wf-heading {
+ display:flex; align-items:center; gap:7px; min-width:0;
+}
+#workflows .wf-actions { flex:1 }
+#workflows label { flex:none; font-size:12px; font-weight:500; color:var(--dim) }
+#workflows svg { flex:none; width:17px; height:17px; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; fill:none }
+#workflows #wfSwitch svg:first-child { color:var(--wf-accent) }
+#workflows :is(button,select),#wfPicker :is(button,input) {
+ border:0; min-height:34px; border-radius:8px; padding:6px 10px;
+ font:inherit; text-transform:none; letter-spacing:normal; text-shadow:none; box-shadow:none;
+ color:var(--fg); background:color-mix(in srgb,var(--fg) 7%,transparent);
+}
+#workflows :is(button,select):hover,#wfPicker button:hover { background:color-mix(in srgb,var(--fg) 14%,transparent) }
+#workflows :focus-visible,#wfPicker :focus-visible { outline:2px solid var(--wf-accent); outline-offset:-2px }
+#workflows .wf-label { font-weight:600; border-right:1px solid var(--wf-line); padding-right:10px; margin-right:3px }
+#workflows #wfCurrent { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500 }
+#workflows #wfStar { flex:none; padding:0; width:34px; justify-content:center; font:22px/1 "Segoe UI Symbol",sans-serif; background:transparent }
+#workflows #wfStar[aria-pressed=true] { color:var(--wf-accent) }
+#workflows #wfStar:hover { background:var(--wf-line) }
+#workflows #wfStar:disabled { opacity:.4 }
+#workflows #wfDays { font-size:13px; font-weight:600 }
+#workflows option { background:var(--paper); color:var(--fg) }
+#wfMessage { position:absolute; right:8px; top:calc(100% + 4px); max-width:94%; padding:9px 14px; font-size:13px; background:var(--paper); box-shadow:0 3px 18px #0005; border:1px solid var(--wf-line); border-radius:10px }
+#wfPicker {
+ position:fixed; inset:var(--top) auto auto var(--left); width:min(420px,calc(100vw - 20px));
+ margin:0; max-height:min(560px,calc(100dvh - var(--top) - 12px));
+ padding:12px; box-shadow:0 10px 34px #0006;
+}
+#wfPicker[open] { display:flex; flex-direction:column; gap:10px }
+#wfPicker::backdrop { background:#0003 }
+#wfPicker .wf-heading { justify-content:space-between }
+#wfPicker h2 { margin:0 4px; font:650 16px/1.25 "Segoe UI",system-ui,sans-serif; letter-spacing:normal }
+#wfPicker #wfClose { font-size:21px; min-height:30px; padding:0; width:30px; border-radius:50% }
+#wfPicker #wfFind { width:100%; flex:none }
+#wfPicker #wfFind::placeholder { color:var(--dim) }
+#wfList { overflow:auto; min-height:64px; scrollbar-width:thin; overscroll-behavior:contain }
+#wfList h3 { color:var(--dim); font-size:12px; font-weight:600; margin:6px 9px }
+#wfList button { width:100%; display:grid; grid-template-columns:1fr auto; align-items:center; text-align:left; background:none; margin-block:2px }
+#wfList button[aria-current=true] { background:color-mix(in srgb,var(--wf-accent) 15%,transparent) }
+#wfList strong { font-weight:600; overflow-wrap:anywhere; min-width:0 }
+#wfList small { grid-row:2; font-family:inherit; font-size:12px; line-height:1.5; letter-spacing:normal; text-transform:none; color:var(--dim) }
+#wfList button[aria-current=true]::after { content:"✓"; grid-area:1/2/3/3; padding-left:10px; color:var(--wf-accent) }
+#wfPicker p { margin:0; padding:10px 4px 0; color:var(--dim); font-size:12px; border-top:1px solid var(--wf-line) }
+@media(max-width:640px){
+ #workflows { padding:5px; gap:4px; margin-bottom:4px; font-size:12px }
+ #workflows .wf-label { display:none }
+ #workflows .wf-actions { gap:1px }
+ #workflows #wfSwitch { padding-inline:7px; gap:5px }
+ #workflows label { display:grid; gap:1px; font-size:10px }
+ #workflows #wfDays { min-height:26px; padding:3px; font-size:12px }
+}

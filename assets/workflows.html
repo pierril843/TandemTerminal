@@ -1,0 +1,22 @@
+<div id="workflows" role="region" aria-label="Workflow history">
+ <div class="wf-actions">
+  <button id="wfSwitch" aria-haspopup="dialog" aria-controls="wfPicker" aria-expanded="false">
+   <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2 6 8-4 8 4-8 4zm0 4 8 4 8-4M2 14l8 4 8-4"/></svg>
+   <span class="wf-label">Workflows</span><strong id="wfCurrent">Choose a session</strong>
+   <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+  </button>
+  <button id="wfStar" aria-label="Keep this workflow" aria-pressed="false" disabled>☆</button>
+ </div>
+ <label for="wfDays">Keep history for
+  <select id="wfDays" aria-describedby="wfHelp" disabled>
+   <option value="1">1 day</option><option value="7">1 week</option><option value="30" selected>1 month</option>
+  </select>
+ </label>
+ <span id="wfMessage" role="status" hidden></span>
+</div>
+<dialog id="wfPicker" aria-labelledby="wfHeading">
+ <div class="wf-heading"><h2 id="wfHeading">Workflows</h2><button id="wfClose" aria-label="Close workflow menu">×</button></div>
+ <input id="wfFind" type="search" placeholder="Find a workflow" aria-label="Find a workflow" autocomplete="off">
+ <div id="wfList"></div>
+ <p id="wfHelp">Stars keep a workflow in history. The time limit applies to saved sessions across this profile. Original files stay on disk.</p>
+</dialog>
