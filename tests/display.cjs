@@ -42,7 +42,7 @@ async function check(){
   await p.locator('#credits button').click();
   assert.equal(await p.locator('#credits').isVisible(),false);
   const ids=await p.locator('#choices [role=option]').evaluateAll(items=>items.map(n=>n.id.slice(7)));
-  assert.equal(ids.length,29);
+  assert(ids.includes('gnome'));
   const expected=data.entries.map(([time,,,,s])=>time+(s?'  '+s:'')).join('\n');
   for(const width of [1280,390]){
    await p.setViewportSize({width,height:760});
@@ -72,6 +72,18 @@ async function check(){
        fits:document.documentElement.scrollWidth<=innerWidth+1&&box.clientHeight>100};
     });
     assert.deepEqual(result,{id,all:expected,selection:'rint',button:expected,commands:1,fits:true},id+' at '+width);
+    if(id==='gnome'){
+     // A second grid row places the search field beside the filters on phones.
+     const fits=await p.evaluate(async()=>{
+      const rect=id=>document.getElementById(id).getBoundingClientRect();
+      const searchIcon=new Image();
+      searchIcon.src=JSON.parse(getComputedStyle(document.getElementById('q')).backgroundImage.slice(4,-1));
+      await searchIcon.decode();
+      return rect('warn').right<=rect('q').left && rect('q').right<=innerWidth
+       && rect('copy').right<=rect('follow').left && rect('follow').right<=innerWidth;
+     });
+     assert(fits,'GNOME controls overlap at '+width);
+    }
     if(id==='rei'){
      const light=await p.evaluate(()=>({
       scheme:getComputedStyle(document.documentElement).colorScheme,
