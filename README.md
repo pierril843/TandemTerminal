@@ -1,8 +1,14 @@
 # TandemTerminal
 
-Watch commands from your computer and an optional SSH host in one live, searchable HTML log. A finished session opens offline in a browser. You can run it yourself or ask a coding assistant with terminal access to use it.
+TandemTerminal opens a live, searchable log of commands and their output in your browser. You can use it yourself or with a coding assistant that has terminal access. It works on your computer alone or with a second machine connected over SSH.
 
-TandemTerminal records commands you send through its launcher. It does not monitor your shell, editor or chats. Each command starts a fresh process in the caller's working directory. Remote commands start in the SSH account's default directory.
+TandemTerminal records only the commands you run through its launcher. It doesn't monitor your shell, editor or chats. Each command starts in a fresh process, so changing folders in one command won't affect the next. Local commands start in your current folder. Remote commands start in the SSH account's default folder.
+
+## Why use TandemTerminal?
+
+- **See what your assistant ran.** Each command stays with its output. If a chat gives you only a summary, you can reopen the log offline and search for the details.
+- **Follow a task across machines.** Watch a build on your computer and a test on a remote machine in one timeline. Timestamps and machine labels show what ran where. Filter for warnings and errors to find what went wrong.
+- **Expandable theme framework.** Build on any of the 29 themes in the full version or create your own. Change the colors, fonts, layout and artwork without changing how commands run or how the log is saved.
 
 ## Try it in a minute
 
