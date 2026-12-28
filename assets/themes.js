@@ -113,6 +113,9 @@ function initThemes(){
    row.append(source,file);$('creditList').append(row);
  }
  $('creditsButton').onclick=()=>$('credits').showModal();
+ // The initial page theme is independent of the picker's numbered shortcuts.
+ const fallback=indexOf(document.documentElement.dataset.theme);
  const requested=indexOf(new URLSearchParams(location.search).get('theme'));
- apply(requested>=0?requested:Math.max(0,loadDefault()));
+ const preferred=requested>=0?requested:loadDefault();
+ apply(preferred>=0?preferred:Math.max(0,fallback));
 }

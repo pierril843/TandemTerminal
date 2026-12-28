@@ -81,7 +81,7 @@ For a private installation you can create `scripts/terminal.local.json`, ignored
 
 **Remote use is opt-in.** Configure a working SSH alias and verify the host key independently first. The remote must have Bash, with authentication available non-interactively. Set the alias in the terminal that will run the launcher, then use `guest` in a live session. For example, in PowerShell use `$env:TANDEM_SSH_HOST = 'my-lab'` and `& $t guest $log 'uname -s'` before finishing. On Unix use `TANDEM_SSH_HOST=my-lab python3 "$t" guest "$log" 'uname -s'`. The folder must be the same as the one used for start. The launcher keeps strict host key checks and does not prompt for passwords. The guest address can appear in the viewer.
 
-**Preferences and old sessions.** Matrix is the fallback. Use **Save default** in the viewer to remember a theme in your browser profile. Browser profiles may isolate local files. The more recent valid browser or launcher preference wins. Append `?theme=ID` to the viewer URL for one preview. Older sessions retain their embedded viewer. A previous Windows preference can still be read. New sessions always use the TandemTerminal filenames.
+**Preferences and old sessions.** New sessions open in GNOME unless you have a saved preference. Use **Save default** in the viewer to remember a theme in your browser profile. Browser profiles may isolate local files. The more recent valid browser or launcher preference wins. Append `?theme=ID` to the viewer URL for one preview. Older sessions retain their embedded viewer. A previous Windows preference can still be read. New sessions always use the TandemTerminal filenames.
 
 ## Troubleshooting
 

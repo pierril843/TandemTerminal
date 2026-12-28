@@ -32,6 +32,9 @@ async function check(){
   await p.goto(pathToFileURL(process.argv[2]).href);
   assert.equal(await p.title(),'TandemTerminal');
   await p.locator('#log').getByText('Theme check',{exact:true}).waitFor();
+  assert.equal(await p.locator('html').getAttribute('data-theme'),'gnome');
+  assert.equal(await p.locator('#themeName').textContent(),'GNOME');
+  assert.equal(await p.locator('#saveTheme').textContent(),'Save default');
   // The second request verifies polling from a local file under the actual CSP.
   await p.waitForEvent('requestfinished',{timeout:8000,predicate:r=>
     new URL(r.url()).pathname.endsWith('/TandemTerminal.js')});
@@ -112,6 +115,9 @@ async function check(){
   }
   await p.locator('#saveTheme').click();
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('tandemterminal.theme.v1')).id),'matrix');
+  await p.reload();
+  await p.locator('#log .line').first().waitFor();
+  assert.equal(await p.locator('html').getAttribute('data-theme'),'matrix');
   assert.deepEqual(errors,[]);
   console.log('Offline file polling, desktop and mobile theme selection, storage, layout, filters and timestamp copying passed.');
  }finally{await browser.close()}

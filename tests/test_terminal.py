@@ -173,15 +173,16 @@ class TerminalTests(unittest.TestCase):
                          ["From PowerShell", "From Python"])
 
     def test_config_isolation(self):
-        self.assertEqual(self.cli("theme", "get"), "matrix")
+        self.assertEqual(self.cli("theme", "get"), "gnome")
         themes = json.loads((ROOT / "assets" / "themes.json").read_text(encoding="utf-8"))
-        choice = themes[-1][0]
+        self.assertIn("gnome", [theme[0] for theme in themes])
+        choice = "matrix"
         self.cli("theme", choice)
         self.cli("theme", "not-a-theme", expected=None)
         self.assertEqual(self.cli("theme", "get"), choice)
         self.assertEqual((self.config / "theme.txt").read_text(encoding="utf-8").strip(), choice)
         self.assertEqual(self.cli("theme", "get", TANDEM_CONFIG_DIR=str(self.work / "other")),
-                         "matrix")
+                         "gnome")
 
     def test_continue_legacy_session_in_place(self):
         self.session.mkdir()

@@ -94,13 +94,14 @@ function run(ok,...args){
 }
 try {
   const log=path.join(scratch,'first log');
-  assert.equal(run(true,'theme','get'),'matrix');
+  assert.equal(run(true,'theme','get'),'gnome');
   run(true,'start',log,'Theme check');
   const page=fs.readFileSync(path.join(log,pageName),'utf8');
   assert(!page.includes('@@'));
   assert(page.includes('<title>TandemTerminal</title>'));
   assert(page.includes('<h1>TandemTerminal</h1>'));
   assert(page.includes('const sessionChoice=null;'));
+  assert(page.includes('data-theme="gnome"'));
   assert.equal((page.match(/data:image\/webp;base64,/g)||[]).length,sources.length-1);
   assert(page.includes('class="lineart-outline"')&&page.includes("Jason Weyermars"));
   assert.equal((page.match(/data:image\/png;base64,/g)||[]).length,1);

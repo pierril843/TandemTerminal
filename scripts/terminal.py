@@ -115,7 +115,7 @@ def atomic_write(path, content):
 
 def theme_action(theme):
     if theme == "get":
-        print((saved_theme() or {"id": "matrix"})["id"])
+        print((saved_theme() or {"id": "gnome"})["id"])
     elif theme == "list":
         print("\n".join(theme_ids()))
     elif theme in theme_ids():
