@@ -38,6 +38,8 @@ Keep `TandemTerminal.html` and `TandemTerminal.js` together. Use `section` for t
 
 Run `python scripts/terminal.py workflows` in a separate terminal and open the local address it prints. Keep that terminal running while you use the viewer. **Workflows** lets you search by title and switch between open and saved logs. Switching changes only what you see. Each chat keeps writing to its own folder.
 
+<img src="docs/screenshots/workflows.png" width="480" alt="The Workflows menu with a starred release check, two open workflows and a saved documentation review.">
+
 - Select **☆** to keep the current workflow in history until you unstar it.
 - Set **Keep history for** to one day, one week or one month (30 days by default). This applies across browsers using the same local profile. Only finished, unstarred entries expire. The original files stay on disk.
 - Use `python scripts/terminal.py add FOLDER` to list a trusted older session. Choose its folder, not an individual file.
