@@ -14,7 +14,8 @@ const sources = JSON.parse(read('sources.json'));
 const ids = themes.map(row => row[0]);
 assert.equal(ids[0],'matrix');
 assert.equal(themes[ids.indexOf('runescape')][2],'RuneScape');
-assert.equal(ids.length,29);
+assert.equal(ids.length,30);
+assert.equal(themes[ids.indexOf('gnome')][2],'GNOME');
 assert.equal(new Set(ids).size,ids.length);
 assert.equal(sources.length,30);
 assert(sources.every(s=>ids.includes(s.id==='osrs'?'runescape':s.id)));
@@ -136,7 +137,7 @@ try {
   const next=fs.readFileSync(path.join(other,pageName),'utf8');
   assert.equal(JSON.parse(next.match(/const sessionChoice=(.+?);/)[1]).id,'rei');
   assert.equal(fs.readFileSync(path.join(log,pageName),'utf8'),page);
-  console.log('Passed 29 themes, 31 offline images including the LCARS vector, four embedded fonts, preference priority, invalid data, log creation, execution, timestamps and finalization.');
+  console.log(`Passed ${ids.length} themes, 31 offline images including the LCARS vector, four embedded fonts, preference priority, invalid data, log creation, execution, timestamps and finalization.`);
 } finally {
   if(path.dirname(scratch)!==path.resolve(os.tmpdir())||!path.basename(scratch).startsWith('tandem-theme-check-'))throw Error('Unexpected test path');
   fs.rmSync(scratch,{recursive:true,force:true});
