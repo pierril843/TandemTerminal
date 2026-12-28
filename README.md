@@ -1,14 +1,24 @@
 # TandemTerminal
 
-TandemTerminal opens a live, searchable log of commands and their output in your browser. You can use it yourself or with a coding assistant that has terminal access. It works on your computer alone or with a second machine connected over SSH.
+TandemTerminal shows you a live, searchable log of commands and their output in your browser. Use it on your own or with a coding assistant that has terminal access. You can also connect a second machine over SSH.
 
-TandemTerminal records only the commands you run through its launcher. It doesn't monitor your shell, editor or chats. Each command starts in a fresh process, so changing folders in one command won't affect the next. Local commands start in your current folder. Remote commands start in the SSH account's default folder.
+Each command runs in a fresh shell, so changing folders in one command won't affect the next. Local commands start in your current folder. Remote commands start in the SSH account's default folder.
+
+**What gets recorded?** Only commands run through the launcher, their output, timestamps, machine labels and any section titles you add. TandemTerminal doesn't monitor your other terminals, editor or chats.
 
 ## Why use TandemTerminal?
 
 - **See what your assistant ran.** Each command stays with its output. If a chat gives you only a summary, you can reopen the log offline and search for the details.
 - **Follow a task across machines.** Watch a build on your computer and a test on a remote machine in one timeline. Timestamps and machine labels show what ran where. Filter for warnings and errors to find what went wrong.
 - **Expandable theme framework.** Build on any of the 29 themes in the full version or create your own. Change the colors, fonts, layout and artwork without changing how commands run or how the log is saved.
+
+## When to use it
+
+Suppose your assistant builds a website on your computer, then tests it on a server. The build succeeds, but a logo is missing. Open **All** to follow both machines, **Commands** to check what the assistant ran, or **Alerts** to find the missing file.
+
+<!-- theme-pack:start -->
+![Sample session in Matrix. The local build succeeds in blue, then the remote check reports a missing logo in green.](docs/screenshots/timeline.png)
+<!-- theme-pack:end -->
 
 ## Try it in a minute
 
@@ -22,7 +32,9 @@ python scripts/terminal.py section ../tandem-example "Next steps"
 python scripts/terminal.py finish ../tandem-example
 ```
 
-Open the HTML path printed by `start` to watch live, or by `finish` to review the saved session. Expect a timestamp, a Local entry, the greeting and a Saved indicator. Keep `TandemTerminal.html` and `TandemTerminal.js` together. Start each new session in a **new folder**, outside your source repository. Change the example folder name before running it again.
+Open the HTML file printed by `start` to watch live or by `finish` to review the session. **You should see** a timestamped local greeting and a **Saved** indicator after the last step.
+
+Keep `TandemTerminal.html` and `TandemTerminal.js` together. Use `section` for the next step in a live session. Once you run `finish`, the launcher won't write to that session again. Start each new session in a **new folder** outside your repository.
 
 ## Ask an existing chat to set it up
 
@@ -32,6 +44,36 @@ Open this folder in a tool that can read local files and run commands. Paste the
 
 For ongoing use, see [the setup guide](docs/SETUP.md) for a reusable workspace rule, examples for Copilot, Cursor and Codex, optional SSH and troubleshooting. You can also run the same commands in a regular terminal.
 
+## Viewer controls
+
+<!-- theme-pack:start -->
+The same sample session in two more themes. Select either screenshot to see it at full size.
+
+| Review the commands · Midnight Drive | Find the error · Desktop ’95 |
+| --- | --- |
+| [![Commands shows the five steps that built, copied and tested the site.](docs/screenshots/review.png)](docs/screenshots/review.png) | [![Alerts isolates the broken image warning, missing logo and exit status.](docs/screenshots/diagnose.png)](docs/screenshots/diagnose.png) |
+<!-- theme-pack:end -->
+
+| Control | What it does |
+| --- | --- |
+| ![All](docs/screenshots/all.png) | Show commands, output and section headings that match the current filters. |
+| ![Commands](docs/screenshots/commands.png) | Hide the output so you can review just the commands. |
+| ![Alerts](docs/screenshots/alerts.png) | Show detected warnings, errors and unsuccessful exit codes. |
+| ![Source](docs/screenshots/source.png) | Choose your computer, the remote machine or both. |
+| ![Full history](docs/screenshots/range.png) | Switch between the whole session, the latest batch and earlier entries. |
+| ![Search](docs/screenshots/search.png) | Find text or a timestamp. Press `/` to search and `Esc` to clear it. |
+| ![Copy](docs/screenshots/copy.png) | Copy all matching lines with their timestamps. Filter first to copy just the errors. |
+| ![Follow](docs/screenshots/follow.png) | Stay at the newest output. Scroll up to pause, then select **Follow** to catch up. |
+
+<!-- theme-pack:start -->
+| Full version | What it does |
+| --- | --- |
+| ![Theme](docs/screenshots/theme.png) | Open the theme list. Choose a design to change the look of the current session. |
+| ![Save default](docs/screenshots/save-default.png) | Remember the theme for future sessions in this browser profile. |
+| ![Artwork credits](docs/screenshots/credits.png) | View artwork credits and links to the original sources. |
+| ![Close](docs/screenshots/close.png) | Close the credits and return to the log. |
+<!-- theme-pack:end -->
+
 ## What is included
 
 - **Core** ships the Matrix viewer with search, source and alert filters, timestamps, copy and follow controls.
@@ -39,9 +81,11 @@ For ongoing use, see [the setup guide](docs/SETUP.md) for a reusable workspace r
 - **Local commands** use PowerShell on Windows or `sh` on Unix by default. The optional PowerShell wrapper is `scripts/terminal.ps1`.
 - **Guest commands** require an explicitly configured, trusted SSH alias and Bash on the remote system. Local work requires no guest.
 
-## Before using real data
+## Local privacy and sharing
 
-Treat every session as private. Commands, output, timestamps and possibly the remote address are stored as readable text. Pattern-based masking can miss secrets. Avoid credential prompts, private keys, tokens and commands that dump the environment. Review logs before sharing. Open only trusted HTML and JavaScript pairs. See [publication notes](docs/PUBLICATION.md) before distributing source, history or artwork.
+**TandemTerminal saves logs in the folder you choose and doesn't upload them.** Choose a private folder outside cloud sync if you want the files to stay on this computer. When you use SSH, the remote machine receives the commands you send it.
+
+Session files contain readable text and may include a remote address. Automatic masking can miss secrets. Keep passwords, keys and tokens out of commands and output. Review the files before sharing and open only trusted HTML and JavaScript pairs. See [publication notes](docs/PUBLICATION.md) before distributing source, history or artwork.
 
 ## Check a change
 

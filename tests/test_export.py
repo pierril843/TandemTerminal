@@ -32,6 +32,12 @@ class ExportTests(unittest.TestCase):
             )
             themes = json.loads((target / "assets/themes.json").read_text(encoding="utf-8"))
             self.assertEqual([theme[0] for theme in themes], ["matrix"])
+            readme = (target / "README.md").read_text(encoding="utf-8")
+            self.assertIn("| **Commands** |", readme)
+            self.assertIn("| **Follow** |", readme)
+            self.assertNotIn("docs/screenshots/", readme)
+            self.assertNotIn("theme-pack:", readme)
+            self.assertNotIn("Save default", readme)
 
             session = work / "sample"
             env = {k: v for k, v in os.environ.items() if not k.startswith("TANDEM_")}

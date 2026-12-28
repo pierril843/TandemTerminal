@@ -8,7 +8,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Only these reviewed files travel unchanged. Never copy a directory recursively.
+# Only these reviewed files travel with the core assets. Never copy a directory recursively.
 FILES = (
     ".gitignore",
     "README.md",
@@ -33,6 +33,15 @@ def read_source(name):
     if path.resolve() != path or path.is_symlink() or not path.is_file():
         raise ValueError(f"Expected a regular source file at {name}")
     return path.read_bytes()
+
+
+def core_readme(source):
+    """Keep the controls guide readable offline without bundling screenshots."""
+    text = PACK_BLOCK.sub("", source.decode("utf-8"))
+    text = re.sub(r"!\[([^\]]+)\]\(docs/screenshots/[a-z-]+\.png\)", r"**\1**", text)
+    if "docs/screenshots/" in text or "theme-pack:" in text:
+        raise ValueError("Review README screenshots before exporting the core")
+    return text.encode("utf-8")
 
 
 def core_assets():
@@ -68,6 +77,7 @@ def export_core(destination):
     if any(part.lower() == ".git" for part in destination.resolve().parts):
         raise ValueError("Choose a destination outside Git metadata")
     files = {name: read_source(name) for name in FILES}
+    files["README.md"] = core_readme(files["README.md"])
     files.update((name, text.encode("utf-8")) for name, text in core_assets().items())
     for name, content in files.items():
         if name.startswith("assets/"):
