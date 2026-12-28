@@ -10,13 +10,13 @@ Each command runs in a fresh shell, so changing folders in one command won't aff
 
 - **See what your assistant ran.** Each command stays with its output. If a chat gives you only a summary, you can reopen the log offline and search for the details.
 - **Follow a task across machines.** Watch a build on your computer and a test on a remote machine in one timeline. Timestamps and machine labels show what ran where. Filter for warnings and errors to find what went wrong.
-- **Expandable theme framework.** Build on any of the 29 included themes or create your own. Change the colors, fonts, layout and artwork without changing how commands run or how the log is saved.
+- **Expandable theme framework.** Build on any of the 30 included themes or create your own. Change the colors, fonts, layout and artwork without changing how commands run or how the log is saved.
 
 ## When to use it
 
 Suppose your assistant builds a website on your computer, then tests it on a server. The build succeeds, but a logo is missing. Open **All** to follow both machines, **Commands** to check what the assistant ran, or **Alerts** to find the missing file.
 
-![Sample session in Matrix. The local build succeeds in blue, then the remote check reports a missing logo in green.](docs/screenshots/timeline.png)
+![TandemTerminal in GNOME showing a successful local build and a remote test that flags a missing logo.](docs/screenshots/timeline.png)
 
 ## Try it in a minute
 
@@ -64,11 +64,30 @@ For ongoing use, see [the setup guide](docs/SETUP.md) for a reusable workspace r
 
 ## Theme examples
 
-Compare the same build and test in three themes. Select a screenshot to see it at full size.
+New sessions open in **GNOME** unless you’ve saved another theme. Here’s the same session in four more designs. Select a screenshot to see it at full size.
 
-| Matrix | Desktop ’95 | NERV · MAGI |
-| :---: | :---: | :---: |
-| [![Matrix with green and blue text on a black terminal](docs/screenshots/matrix.png)](docs/screenshots/matrix.png) | [![Desktop ’95 with a silver toolbar and teal window frame](docs/screenshots/desktop-95.png)](docs/screenshots/desktop-95.png) | [![NERV with a red MAGI header and amber controls](docs/screenshots/nerv.png)](docs/screenshots/nerv.png) |
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/screenshots/matrix.png"><img src="docs/screenshots/matrix.png" alt="Matrix with blue and green text on a black terminal"></a><br>
+      <strong>Matrix</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/screenshots/desktop-95.png"><img src="docs/screenshots/desktop-95.png" alt="Desktop ’95 with a silver toolbar and teal window frame"></a><br>
+      <strong>Desktop ’95</strong>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="docs/screenshots/nerv.png"><img src="docs/screenshots/nerv.png" alt="NERV with a red MAGI header and amber controls"></a><br>
+      <strong>NERV · MAGI</strong>
+    </td>
+    <td width="50%" align="center">
+      <a href="docs/screenshots/star-trek.png"><img src="docs/screenshots/star-trek.png" alt="Star Trek with an Enterprise schematic and curved LCARS controls"></a><br>
+      <strong>Star Trek · LCARS</strong>
+    </td>
+  </tr>
+</table>
 
 Run `python scripts/terminal.py theme list` to see all available themes.
 
