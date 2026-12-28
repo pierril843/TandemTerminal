@@ -50,8 +50,22 @@ Use the absolute path to the launcher while working in your project. The shell s
 | `finish FOLDER` | Save the session and reject further writes |
 | `theme list` or `theme get` | List available IDs or show the saved launcher preference |
 | `theme ID` | Save a default for future sessions |
+| `workflows` | Start the local workflow viewer and print its private address |
+| `add FOLDER` | Add a trusted existing session to workflow history |
 
 Work in one trusted, private folder per session. Keep sessions outside repositories and shared drives. Use one writer at a time. The viewer refreshes about every three seconds. Output appears as the process emits complete lines. Prefer separate sessions for long or very large jobs because the writer rewrites the snapshot as output grows.
+
+## Workflow history
+
+Give each workflow a distinct session title and a separate folder. Start the viewer in another terminal using `python scripts/terminal.py workflows` or `& $t workflows` in PowerShell. Open the address it prints. It changes each time you launch the viewer. Anyone on this computer with that address can read the listed logs, so keep the address out of recorded commands, screenshots and shared chats. Press `Ctrl+C` to stop the viewer. Recording and the individual offline pages work independently.
+
+Open **Workflows** to search by title. Select a result or press Enter for the first match. The list groups starred, open and saved sessions. An open workflow may show **Idle** when it hasn't produced recent output. Switching clears the filters and follows the selected log. It never redirects commands, reopens a finished log for writing or reads chat transcripts.
+
+New sessions appear automatically. To include an older session, run `python scripts/terminal.py add FOLDER` with the path to its trusted log folder. No folders are scanned. Keep the original files together. Adding a folder records its location and reads the snapshot as data without executing its JavaScript.
+
+The launcher stores titles, folder paths, timestamps, completion state and stars in `workflows.sqlite3` in your local configuration directory. The same profile works across browsers. Switching to a different configuration directory creates a separate history. Use `TANDEM_HISTORY=off` to exclude new sessions. This setting does not remove existing entries.
+
+Choose **Keep history for** to set a one-day, seven-day or 30-day window for the profile. Expiry is checked as you use history. The window starts at the last recorded activity or explicit addition, whichever is later. Viewing a log does not extend the window. Active and starred sessions stay listed. Unstarring an older entry can remove it from history immediately. No session files are deleted, and you can add a folder again.
 
 ## 4. Connect a coding assistant
 
@@ -75,7 +89,8 @@ Append or merge rules with the user's agreement. Preserve existing instructions.
 | `TANDEM_PYTHON` | Full Python executable path for the PowerShell wrapper |
 | `TANDEM_SHELL` | `pwsh`, `powershell`, `sh` or `bash`. Defaults to PowerShell 7 then Windows PowerShell on Windows, and `sh` elsewhere |
 | `TANDEM_SSH_HOST` | One trusted OpenSSH host alias, with no command options |
-| `TANDEM_CONFIG_DIR` | Override the directory for `theme.txt`. The default is under local app data on Windows or the XDG configuration directory on Unix |
+| `TANDEM_CONFIG_DIR` | Override the private directory for theme preferences and workflow history. The default is under local app data on Windows or the XDG configuration directory on Unix |
+| `TANDEM_HISTORY` | Set to `off` to skip automatic history registration and updates |
 
 For a private installation you can create `scripts/terminal.local.json`, ignored by Git. All fields are optional. For example, `{"shell":"bash","ssh_host":"my-lab"}` selects an installed Bash and a preconfigured SSH alias. The optional `python` field specifies the wrapper's interpreter path. Environment variables take precedence. Never include credentials. Keep this file out of packages.
 

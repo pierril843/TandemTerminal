@@ -34,6 +34,16 @@ Open the HTML file printed by `start` to watch live or by `finish` to review the
 
 Keep `TandemTerminal.html` and `TandemTerminal.js` together. Use `section` for the next step in a live session. Once you run `finish`, the launcher won't write to that session again. Start each new session in a **new folder** outside your repository.
 
+## Switch between workflows
+
+Run `python scripts/terminal.py workflows` in a separate terminal and open the local address it prints. Keep that terminal running while you use the viewer. **Workflows** lets you search by title and switch between open and saved logs. Switching changes only what you see. Each chat keeps writing to its own folder.
+
+- Select **☆** to keep the current workflow in history until you unstar it.
+- Set **Keep history for** to one day, one week or one month (30 days by default). This applies across browsers using the same local profile. Only finished, unstarred entries expire. The original files stay on disk.
+- Use `python scripts/terminal.py add FOLDER` to list a trusted older session. Choose its folder, not an individual file.
+
+Press `Ctrl+C` in the viewer terminal to stop it. Individual HTML logs still open offline without the switcher. See [workflow setup](docs/SETUP.md#workflow-history) for privacy settings.
+
 ## Ask an existing chat to set it up
 
 Open this folder in a tool that can read local files and run commands. Paste the following into the chat.
@@ -99,6 +109,8 @@ Run `python scripts/terminal.py theme list` to see all available themes.
 ## Local privacy and sharing
 
 **TandemTerminal saves logs in the folder you choose and doesn't upload them.** Choose a private folder outside cloud sync if you want the files to stay on this computer. When you use SSH, the remote machine receives the commands you send it.
+
+The optional workflow viewer listens only on this computer. Keep its address private because it opens your local history. Session titles and locations are indexed locally. Set `TANDEM_HISTORY=off` before starting a session to leave it out of the list.
 
 Session files contain readable text and may include a remote address. Automatic masking can miss secrets. Keep passwords, keys and tokens out of commands and output. Review the files before sharing and open only trusted HTML and JavaScript pairs. See [publication notes](docs/PUBLICATION.md) before distributing source, history or artwork.
 

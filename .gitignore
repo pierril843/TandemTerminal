@@ -6,6 +6,8 @@ Ubuntu VM Live.html
 Ubuntu VM log.js
 .writing
 .log-update*.tmp
+workflows.sqlite3
+workflows.sqlite3-*
 sessions/
 dist/
 .env
